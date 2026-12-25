@@ -1370,6 +1370,10 @@
       }
 
       function syncPairingOptions() {
+        const toTitleCase = (str) => String(str || '')
+          .trim()
+          .replace(/\b\w+/g, (word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase());
+
         const baseOptions = [
           { value: 'Beef', label: 'Beef' },
           { value: 'Lamb', label: 'Lamb' },
@@ -1397,7 +1401,7 @@
             .forEach(p => {
               const key = p.toLowerCase();
               if (!known.has(key) && !extras.some(e => e.toLowerCase() === key)) {
-                extras.push(p);
+                extras.push(toTitleCase(p));
               }
             });
         });
@@ -1421,7 +1425,7 @@
         if (sommSel) {
           const prev = state.somm.food || 'Any';
           sommSel.innerHTML = `<option value="Any">Food: Any</option>` + allOptions
-            .map(o => `<option value="${esc(o.value)}">${esc(o.value === 'Beef' ? 'Beef / Steak' : o.label)}</option>`)
+            .map(o => `<option value="${esc(o.value)}">${esc(o.value === 'Beef' ? 'Beef / Steak' : toTitleCase(o.label))}</option>`)
             .join('');
           sommSel.value = Array.from(sommSel.options).some(opt => opt.value === prev) ? prev : 'Any';
           state.somm.food = sommSel.value;
