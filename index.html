@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DOC Cellar</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -233,13 +232,9 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-lg font-bold">Add Bottle to Cellar</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Scan a label, or type Vintage + Wine/Producer to auto-fill windows &amp; varietal.</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Type Vintage + Wine/Producer to auto-fill windows &amp; varietal (or tap ✦ AI Auto-Fill).</p>
             </div>
             <div class="flex items-center gap-2">
-              <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer transition">
-                <span>📷 Scan Label</span>
-                <input id="labelScanInput" type="file" accept="image/*" capture="environment" class="hidden" />
-              </label>
               <button id="aiAutoFillBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-gold-400 border border-amber-500/30 transition">
                 <span>✦ AI Auto-Fill</span>
               </button>
@@ -1056,27 +1051,6 @@
         }
       }
 
-      async function handleLabelScan(file) {
-        if (!file) return;
-        const scanEl = $('scanStatus');
-        scanEl.classList.remove('hidden');
-        scanEl.textContent = '📷 Reading wine label...';
-        try {
-          if (window.Tesseract) {
-            const result = await Tesseract.recognize(file, 'eng');
-            const text = (result?.data?.text || '').trim();
-            const yearMatch = text.match(/\b(19|20)\d{2}\b/);
-            if (yearMatch && !$('fVintage').value) $('fVintage').value = yearMatch[0];
-            scanEl.textContent = text ? `Scanned text: "${text.replace(/\s+/g, ' ').slice(0, 120)}"` : 'Could not detect clear text on label.';
-            if ($('fProducer').value || $('fType').value) await runAiAutoFill(false);
-          } else {
-            scanEl.textContent = 'OCR library not loaded. Enter details manually and tap ✦ AI Auto-Fill.';
-          }
-        } catch (err) {
-          scanEl.textContent = `Label scan failed: ${err.message}`;
-        }
-      }
-
       async function adjustBottle(wineId, loc, delta) {
         if (isReadOnly()) {
           showToast('Read-Only mode: bottle counts cannot be changed');
@@ -1084,28 +1058,58 @@
         }
         const w = state.active.find(x => String(x.ID) === String(wineId));
         if (!w) return;
-        const prevVal = num(w[loc]);
-        const nextVal = Math.max(0, prevVal + delta);
-        w[loc] = nextVal;
+        const prevLocVal = num(w[loc]);
+        const nextLocVal = Math.max(0, prevLocVal + delta);
+        const prevActive = structuredClone(state.active);
+        const prevArchive = structuredClone(state.archive);
+
+        w[loc] = nextLocVal;
+        const remainingTotal = totalBottles(w);
+        const shouldAutoArchive = delta < 0 && remainingTotal === 0;
+
+        let archivedLot = null;
+        if (shouldAutoArchive) {
+          const idx = state.active.findIndex(x => String(x.ID) === String(wineId));
+          if (idx !== -1) {
+            [archivedLot] = state.active.splice(idx, 1);
+            state.archive.unshift({
+              ...archivedLot,
+              ConsumedDate: new Date().toISOString().slice(0, 10)
+            });
+          }
+        }
+
         saveCache();
         renderAll();
-        openDetail(wineId);
+        if (shouldAutoArchive) {
+          $('detailModal').classList.add('hidden');
+        } else {
+          openDetail(wineId);
+        }
 
         if (!state.isDemo && getConfig().url) {
           try {
             await apiPost({ action: 'adjust', id: w.ID, location: loc, delta });
+            if (shouldAutoArchive) {
+              await apiPost({ action: 'archive', id: w.ID });
+            }
             await syncFromSheet(true);
-            openDetail(wineId);
-            showToast(`Saved ${w.Producer} (${loc}): ${nextVal}`);
+            if (!shouldAutoArchive) openDetail(wineId);
+            showToast(shouldAutoArchive
+              ? `Archived ${w.Producer} (0 bottles left)`
+              : `Saved ${w.Producer} (${loc}): ${nextLocVal}`);
           } catch (err) {
-            w[loc] = prevVal;
+            state.active = prevActive;
+            state.archive = prevArchive;
             saveCache();
             renderAll();
             openDetail(wineId);
             showToast(`Sheet sync failed: ${err.message}`);
           }
         } else {
-          showToast(`${w.Producer} (${loc}): ${nextVal}`);
+          showToast(shouldAutoArchive
+            ? `Archived ${w.Producer} (0 bottles left)`
+            : `${w.Producer} (${loc}): ${nextLocVal}`);
         }
       }
 
@@ -1709,7 +1713,6 @@
           if (btn) openDetail(btn.dataset.openId);
         });
 
-        $('labelScanInput').addEventListener('change', (e) => handleLabelScan(e.target.files?.[0]));
         $('aiAutoFillBtn').addEventListener('click', () => runAiAutoFill(true));
         ['fVintage', 'fProducer', 'fType'].forEach(id => {
           $(id).addEventListener('blur', () => runAiAutoFill(false));
