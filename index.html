@@ -1425,8 +1425,14 @@
                 ${esc([w.Region, w.State, w.Country].filter(Boolean).join(', '))}${w.ConsumedDate ? ` · Consumed ${esc(w.ConsumedDate)}` : ''}
               </div>
             </div>
-            <div class="text-xs font-bold text-slate-600 dark:text-slate-300 shrink-0">
-              ${num(w.Value) ? `${formatAud(w.Value)} AUD` : 'Archived'}
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs font-bold text-slate-600 dark:text-slate-300">
+                ${num(w.Value) ? `${formatAud(w.Value)} AUD` : 'Archived'}
+              </span>
+              ${isReadOnly() ? '' : `
+              <button type="button" data-restore-id="${esc(w.ID)}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-burgundy-600 hover:bg-burgundy-500 text-white border border-gold-400/40 transition">
+                Restore to Cellar
+              </button>`}
             </div>
           </div>
         `).join('');
@@ -1457,43 +1463,71 @@
         ];
 
         const known = new Set(baseOptions.map(o => o.value.toLowerCase()));
-        const extras = [];
         state.active.forEach(w => {
           String(w['Food Pairing'] || '')
             .split(',')
-            .map(s => s.trim())
+            .map(s => toTitleCase(s))
             .filter(Boolean)
             .forEach(p => {
               const key = p.toLowerCase();
-              if (!known.has(key) && !extras.some(e => e.toLowerCase() === key)) {
-                extras.push(toTitleCase(p));
+              if (!known.has(key)) {
+                known.add(key);
+                baseOptions.push({ value: p, label: p });
               }
             });
         });
 
-        const allOptions = [
-          ...baseOptions,
-          ...extras.map(p => ({ value: p, label: p }))
-        ];
+        const fillSelect = (id, allLabel, currentVal) => {
+          const el = $(id);
+          if (!el) return;
+          el.innerHTML = `<option value="${esc(allLabel.split(':')[0] === 'Food' ? 'Any' : 'All')}">${esc(allLabel)}</option>` +
+            baseOptions.map(o => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('');
+          if (currentVal && Array.from(el.options).some(opt => opt.value === currentVal)) {
+            el.value = currentVal;
+          }
+        };
 
-        const filterSel = $('filterPairing');
-        if (filterSel) {
-          const prev = state.filters.pairing || 'All';
-          filterSel.innerHTML = `<option value="All">All Pairings</option>` + allOptions
-            .map(o => `<option value="${esc(o.value)}">${esc(o.label)}</option>`)
-            .join('');
-          filterSel.value = Array.from(filterSel.options).some(opt => opt.value === prev) ? prev : 'All';
-          state.filters.pairing = filterSel.value;
+        fillSelect('filterPairing', 'All Pairings', state.filters.pairing);
+        fillSelect('sommFood', 'Food: Any', state.somm.food);
+      }
+
+      async function restoreFromArchive(wineId) {
+        if (isReadOnly()) {
+          showToast('Read-Only mode: cannot restore bottles');
+          return;
         }
+        const idx = state.archive.findIndex(x => String(x.ID) === String(wineId));
+        if (idx === -1) return;
 
-        const sommSel = $('sommFood');
-        if (sommSel) {
-          const prev = state.somm.food || 'Any';
-          sommSel.innerHTML = `<option value="Any">Food: Any</option>` + allOptions
-            .map(o => `<option value="${esc(o.value)}">${esc(o.value === 'Beef' ? 'Beef / Steak' : toTitleCase(o.label))}</option>`)
-            .join('');
-          sommSel.value = Array.from(sommSel.options).some(opt => opt.value === prev) ? prev : 'Any';
-          state.somm.food = sommSel.value;
+        const prevActive = structuredClone(state.active);
+        const prevArchive = structuredClone(state.archive);
+
+        const [lot] = state.archive.splice(idx, 1);
+        const restored = {
+          ...lot,
+          Home: num(lot.Home) > 0 ? num(lot.Home) : 1,
+          WineArk: num(lot.WineArk),
+          Canberra: num(lot.Canberra)
+        };
+        delete restored.ConsumedDate;
+        state.active.unshift(restored);
+
+        saveCache();
+        renderAll();
+        showToast(`Restored ${restored.Producer} to Home (1)`);
+
+        if (!state.isDemo && getConfig().url) {
+          try {
+            await apiPost({ action: 'restore', id: restored.ID, location: 'Home', qty: restored.Home });
+            await syncFromSheet(true);
+            showToast(`Synced ${restored.Producer} back to Active Cellar`);
+          } catch (err) {
+            state.active = prevActive;
+            state.archive = prevArchive;
+            saveCache();
+            renderAll();
+            showToast(`Restore sync failed: ${err.message}`);
+          }
         }
       }
 
@@ -1709,6 +1743,11 @@
         });
 
         document.addEventListener('click', (e) => {
+          const restoreBtn = e.target.closest('[data-restore-id]');
+          if (restoreBtn) {
+            restoreFromArchive(restoreBtn.dataset.restoreId);
+            return;
+          }
           const btn = e.target.closest('[data-open-id]');
           if (btn) openDetail(btn.dataset.openId);
         });
