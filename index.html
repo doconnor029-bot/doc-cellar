@@ -53,18 +53,13 @@
           <!-- Option 4: Art Deco Prestige Logo Emblem (Emerald & Gold) -->
           <div class="w-9 h-9 rounded-xl bg-[#0d3b26] border border-[#d4af37]/60 text-[#d4af37] flex items-center justify-center shadow-sm shrink-0" title="DOC Cellar — Cellar Master & Sommelier">
             <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <!-- Outer Art Deco Stepped Arch -->
               <path d="M10 54V30H14V23H19V17H26V12H38V17H45V23H50V30H54V54" stroke="#d4af37" stroke-width="2.4" stroke-linejoin="miter"/>
               <path d="M15 54V33H19V27H24V22H29V18H35V22H40V27H45V33H49V54" stroke="#d4af37" stroke-width="1.3" opacity="0.85"/>
-              <!-- Base Line -->
               <line x1="7" y1="54" x2="57" y2="54" stroke="#d4af37" stroke-width="2.4"/>
-              <!-- Sunburst Rays -->
               <path d="M32 18L20 34M32 18L44 34M26 22L18 39M38 22L46 39" stroke="#d4af37" stroke-width="0.9" opacity="0.55"/>
-              <!-- Wine Bottle -->
               <rect x="25" y="21" width="4" height="7" rx="0.5" fill="#d4af37"/>
               <path d="M23.5 31C23.5 29 25 28 25 28H29C29 28 30.5 29 30.5 31V52H23.5V31Z" fill="#0d3b26" stroke="#d4af37" stroke-width="2"/>
               <rect x="24.5" y="38" width="5" height="6" fill="#d4af37"/>
-              <!-- Wine Glass -->
               <path d="M35 35H43C43 40 41.2 43 39 43C36.8 43 35 40 35 35Z" fill="#0d3b26" stroke="#d4af37" stroke-width="2"/>
               <path d="M36 39H42C41.8 41.2 40.5 42.5 39 42.5C37.5 42.5 36.2 41.2 36 39Z" fill="#d4af37"/>
               <line x1="39" y1="43" x2="39" y2="52" stroke="#d4af37" stroke-width="1.8"/>
@@ -151,20 +146,6 @@
             </select>
             <select id="filterPairing" class="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700">
               <option value="All">All Pairings</option>
-              <option value="Beef">Beef</option>
-              <option value="Lamb">Lamb</option>
-              <option value="Pork">Pork</option>
-              <option value="Duck">Duck</option>
-              <option value="Game">Game / Venison</option>
-              <option value="Poultry">Poultry</option>
-              <option value="Seafood">Seafood</option>
-              <option value="Shellfish">Shellfish</option>
-              <option value="Pasta">Pasta</option>
-              <option value="Spicy">Spicy / Asian</option>
-              <option value="Vegetarian">Vegetarian</option>
-              <option value="Cheese">Cheese</option>
-              <option value="Aperitif">Aperitif</option>
-              <option value="Dessert">Dessert</option>
             </select>
             <span id="resultCount" class="ml-auto text-[11px] text-slate-500 dark:text-slate-400"></span>
           </div>
@@ -208,20 +189,6 @@
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
             <select id="sommFood" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700">
               <option value="Any">Food: Any</option>
-              <option value="Beef">Beef / Steak</option>
-              <option value="Lamb">Lamb</option>
-              <option value="Pork">Pork</option>
-              <option value="Duck">Duck</option>
-              <option value="Game">Game / Venison</option>
-              <option value="Poultry">Poultry</option>
-              <option value="Seafood">Seafood</option>
-              <option value="Shellfish">Shellfish</option>
-              <option value="Pasta">Pasta</option>
-              <option value="Spicy">Spicy / Asian</option>
-              <option value="Vegetarian">Vegetarian</option>
-              <option value="Cheese">Cheese</option>
-              <option value="Aperitif">Aperitif</option>
-              <option value="Dessert">Dessert</option>
             </select>
             <select id="sommLocation" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700">
               <option value="Any">Location: Any</option>
@@ -481,6 +448,17 @@
           <input id="cfgGeminiModel" type="text" placeholder="gemini-3-flash-preview" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" />
           <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Defaults to <code>gemini-3-flash-preview</code> with automatic fallback if unavailable.</p>
         </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="cfgReadonly" class="font-semibold cursor-pointer">Read-Only Mode (no edits)</label>
+            <input id="cfgReadonly" type="checkbox" class="w-4 h-4 accent-burgundy-600 rounded" />
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Create a one-tap link for friends (excludes your Gemini API key):</p>
+          <div class="flex items-center gap-2">
+            <input id="shareLinkOutput" type="text" readonly placeholder="Enter Apps Script URL above first" class="flex-1 px-2.5 py-1.5 rounded-lg text-[11px] bg-white dark:bg-[#151a24] border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300" />
+            <button id="copyShareLinkBtn" type="button" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-burgundy-600 hover:bg-burgundy-500 text-white shrink-0">Copy Link</button>
+          </div>
+        </div>
       </div>
       <div class="flex items-center justify-between gap-2 pt-2">
         <button id="loadDemoBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Load Demo Data</button>
@@ -510,6 +488,7 @@
         token: 'doc_cellar_token',
         gemini: 'doc_cellar_gemini',
         geminiModel: 'doc_cellar_gemini_model',
+        readonly: 'doc_cellar_readonly',
         theme: 'doc_cellar_theme',
         cache: 'doc_cellar_cache_v1'
       };
@@ -566,6 +545,59 @@
         return `$${Math.round(num(v)).toLocaleString('en-AU')}`;
       }
 
+      // Compute drinking window status using explicit sheet status, NV check, and current year ranges
+      function computeWindowStatus(w) {
+        const explicit = String(w?.['Window Status'] || '').trim();
+        if (explicit) return explicit;
+        if (/^nv$/i.test(String(w?.Vintage || '').trim())) return 'NV';
+
+        const pFrom = num(w?.['Prime From']);
+        const pTo = num(w?.['Prime To']);
+        if (pFrom && pTo && CURRENT_YEAR >= pFrom && CURRENT_YEAR <= pTo) return 'Prime';
+        if (pFrom && !pTo && CURRENT_YEAR >= pFrom) return 'Prime';
+
+        const from = num(w?.From);
+        const to = num(w?.To);
+        if (to && CURRENT_YEAR > to) return 'Past Window';
+        if (from && CURRENT_YEAR < from) return 'Cellar / Hold';
+        if ((from && CURRENT_YEAR >= from) || (pTo && CURRENT_YEAR > pTo)) return 'Drink Now';
+        return 'Drink Now';
+      }
+
+      // Format a compact window label for list rows and modals
+      function formatWindowRange(w, status) {
+        if (status === 'NV' || /^nv$/i.test(String(w?.Vintage || '').trim())) return '';
+        const pFrom = num(w?.['Prime From']);
+        const pTo = num(w?.['Prime To']);
+        if (status === 'Prime' && (pFrom || pTo)) {
+          return pFrom && pTo ? `Prime ${pFrom}–${pTo}` : `Prime ${pFrom || pTo}`;
+        }
+        const from = num(w?.From);
+        const to = num(w?.To);
+        if (from && to) return `${from}–${to}`;
+        if (from) return `${from}+`;
+        if (to) return `to ${to}`;
+        return '';
+      }
+
+      // Map drinking window status to Tailwind badge classes
+      function statusBadgeClass(status) {
+        switch (status) {
+          case 'Prime':
+            return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
+          case 'Drink Now':
+            return 'bg-amber-500/15 text-amber-700 dark:text-gold-400 border-amber-500/30';
+          case 'Cellar / Hold':
+            return 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30';
+          case 'NV':
+            return 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30';
+          case 'Past Window':
+            return 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30';
+          default:
+            return 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30';
+        }
+      }
+
       let toastTimer = null;
       function showToast(msg) {
         const el = $('toast');
@@ -589,51 +621,62 @@
       }
 
       function getConfig() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlReadonly = urlParams.get('readonly') === '1' || urlParams.get('view') === 'readonly';
+        const storedReadonly = localStorage.getItem(STORAGE_KEYS.readonly) === '1';
+
+        let sharedUrl = '';
+        let sharedToken = '';
+        let sharedReadonly = false;
+        try {
+          const hash = window.location.hash || '';
+          const match = hash.match(/share=([^&]+)/);
+          if (match) {
+            const b64 = decodeURIComponent(match[1]).replace(/-/g, '+').replace(/_/g, '/');
+            const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
+            const decoded = JSON.parse(atob(padded));
+            if (decoded && typeof decoded.u === 'string') {
+              sharedUrl = decoded.u.trim();
+              sharedToken = typeof decoded.t === 'string' ? decoded.t.trim() : '';
+              sharedReadonly = true;
+            }
+          }
+        } catch {}
+
         return {
-          url: (localStorage.getItem(STORAGE_KEYS.url) || '').trim(),
-          token: (localStorage.getItem(STORAGE_KEYS.token) || '').trim(),
-          gemini: (localStorage.getItem(STORAGE_KEYS.gemini) || '').trim(),
-          geminiModel: (localStorage.getItem(STORAGE_KEYS.geminiModel) || 'gemini-3-flash-preview').trim() || 'gemini-3-flash-preview'
+          url: sharedUrl || (localStorage.getItem(STORAGE_KEYS.url) || '').trim(),
+          token: sharedUrl ? sharedToken : (localStorage.getItem(STORAGE_KEYS.token) || '').trim(),
+          gemini: sharedReadonly ? '' : (localStorage.getItem(STORAGE_KEYS.gemini) || '').trim(),
+          geminiModel: (localStorage.getItem(STORAGE_KEYS.geminiModel) || 'gemini-3-flash-preview').trim() || 'gemini-3-flash-preview',
+          readonly: sharedReadonly || urlReadonly || storedReadonly
         };
       }
 
-      function computeWindowStatus(w) {
-        const explicit = String(w['Window Status'] || '').trim();
-        if (explicit) return explicit;
-        if (/^nv$/i.test(String(w.Vintage || '').trim())) return 'NV';
-        const pf = num(w['Prime From']);
-        const pt = num(w['Prime To']);
-        const f = num(w.From);
-        const t = num(w.To);
-        if (pf && pt && CURRENT_YEAR >= pf && CURRENT_YEAR <= pt) return 'Prime';
-        if (t && CURRENT_YEAR > t) return 'Past Window';
-        if (f && CURRENT_YEAR < f) return 'Cellar / Hold';
-        if (f || t) return 'Drink Now';
-        return 'Drink Now';
+      function buildReadOnlyShareLink(urlOverride, tokenOverride) {
+        const url = String(urlOverride ?? $('cfgUrl')?.value ?? getConfig().url ?? '').trim();
+        if (!url) return '';
+        const token = String(tokenOverride ?? $('cfgToken')?.value ?? getConfig().token ?? '').trim();
+        const payload = JSON.stringify({ u: url, t: token });
+        const bytes = new TextEncoder().encode(payload);
+        let bin = '';
+        bytes.forEach(b => { bin += String.fromCharCode(b); });
+        const b64url = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        const base = `${window.location.origin}${window.location.pathname}`;
+        return `${base}?readonly=1#share=${encodeURIComponent(b64url)}`;
       }
 
-      function formatWindowRange(w, status) {
-        if (status === 'NV' || /^nv$/i.test(String(w.Vintage || '').trim())) return '';
-        const pf = num(w['Prime From']);
-        const pt = num(w['Prime To']);
-        const f = num(w.From);
-        const t = num(w.To);
-        if (status === 'Prime' && pf && pt) return `${pf}–${pt}`;
-        if (f && t) return `${f}–${t}`;
-        if (pf && pt) return `${pf}–${pt}`;
-        if (f) return `${f}+`;
-        if (t) return `to ${t}`;
-        return '';
+      function isReadOnly() {
+        return getConfig().readonly;
       }
 
-      function statusBadgeClass(status) {
-        switch (status) {
-          case 'Prime': return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
-          case 'Drink Now': return 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30';
-          case 'Cellar / Hold': return 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30';
-          case 'Past Window': return 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30';
-          case 'NV': return 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30';
-          default: return 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30';
+      function applyReadOnlyUi() {
+        const ro = isReadOnly();
+        document.querySelectorAll('[data-tab="add"]').forEach(el => {
+          el.classList.toggle('hidden', ro);
+        });
+        const badge = $('syncStatus');
+        if (badge && ro && !badge.textContent.includes('Read-Only')) {
+          badge.textContent = `${badge.textContent} · Read-Only`;
         }
       }
 
@@ -675,6 +718,9 @@
       }
 
       async function apiPost(payload) {
+        if (isReadOnly()) {
+          throw new Error('Read-Only mode is enabled — changes are disabled.');
+        }
         const { url, token } = getConfig();
         if (!url) throw new Error('No Google Apps Script URL configured');
         const body = token ? { ...payload, token } : payload;
@@ -1030,6 +1076,10 @@
       }
 
       function adjustBottle(wineId, loc, delta) {
+        if (isReadOnly()) {
+          showToast('Read-Only mode: bottle counts cannot be changed');
+          return;
+        }
         const w = state.active.find(x => String(x.ID) === String(wineId));
         if (!w) return;
         const nextVal = Math.max(0, num(w[loc]) + delta);
@@ -1090,17 +1140,8 @@
           const s = num(startVal);
           const e = num(endVal);
           if (!s && !e) return false;
-
-          // When a "From" floor is set, match bottles starting in that year or later.
-          if (minReq) {
-            const startYear = s || e;
-            if (startYear < minReq) return false;
-          }
-          // When a "To" ceiling is set, match bottles whose end year is <= maxReq.
-          if (maxReq) {
-            const endYear = e || s;
-            if (endYear > maxReq) return false;
-          }
+          if (minReq && (s || e) < minReq) return false;
+          if (maxReq && (e || s) > maxReq) return false;
           return true;
         };
 
@@ -1240,7 +1281,6 @@
         }
         box.innerHTML = list.map(w => {
           const st = computeWindowStatus(w);
-          const range = formatWindowRange(w, st);
           return `
             <button type="button" data-open-id="${esc(w.ID)}" class="text-left p-4 rounded-2xl bg-white dark:bg-[#151a24] border border-slate-200/80 dark:border-slate-800/80 hover:border-gold-400/60 transition space-y-2">
               <div class="flex items-start justify-between gap-2">
@@ -1369,11 +1409,13 @@
         `).join('');
       }
 
-      function syncPairingOptions() {
-        const toTitleCase = (str) => String(str || '')
+      function toTitleCase(str) {
+        return String(str || '')
           .trim()
           .replace(/\b\w+/g, (word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase());
+      }
 
+      function syncPairingOptions() {
         const baseOptions = [
           { value: 'Beef', label: 'Beef' },
           { value: 'Lamb', label: 'Lamb' },
@@ -1439,6 +1481,7 @@
         renderSommelier();
         renderAnalytics();
         renderArchive();
+        applyReadOnlyUi();
       }
 
       function openDetail(wineId) {
@@ -1457,7 +1500,7 @@
         const primeWindowText = isNv
           ? 'N/A'
           : (primeFrom && primeTo ? `${primeFrom}–${primeTo}` : primeFrom ? `${primeFrom}+` : primeTo ? `to ${primeTo}` : '—');
-
+        const ro = isReadOnly();
         $('detailContent').innerHTML = `
           <div class="p-5 space-y-4">
             <div class="flex items-start justify-between gap-3">
@@ -1493,10 +1536,11 @@
                 <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-800">
                   <div class="text-[10px] text-slate-500">${loc}</div>
                   <div class="text-base font-extrabold my-0.5">${num(w[loc])}</div>
+                  ${ro ? '' : `
                   <div class="flex justify-center gap-1.5">
                     <button type="button" data-adj-id="${esc(w.ID)}" data-adj-loc="${loc}" data-adj-delta="-1" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-bold">−</button>
                     <button type="button" data-adj-id="${esc(w.ID)}" data-adj-loc="${loc}" data-adj-delta="1" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-bold">+</button>
-                  </div>
+                  </div>`}
                 </div>
               `).join('')}
             </div>
@@ -1557,7 +1601,33 @@
           $('cfgToken').value = cfg.token;
           $('cfgGemini').value = cfg.gemini;
           $('cfgGeminiModel').value = cfg.geminiModel;
+          if ($('cfgReadonly')) $('cfgReadonly').checked = cfg.readonly;
+          if ($('shareLinkOutput')) $('shareLinkOutput').value = buildReadOnlyShareLink(cfg.url, cfg.token);
           $('settingsModal').classList.remove('hidden');
+        });
+        ['cfgUrl', 'cfgToken'].forEach(id => {
+          $(id).addEventListener('input', () => {
+            if ($('shareLinkOutput')) $('shareLinkOutput').value = buildReadOnlyShareLink();
+          });
+        });
+        $('copyShareLinkBtn').addEventListener('click', () => {
+          const link = buildReadOnlyShareLink();
+          if (!link) {
+            showToast('Enter your Apps Script URL first');
+            return;
+          }
+          if ($('shareLinkOutput')) $('shareLinkOutput').value = link;
+          try {
+            const temp = document.createElement('input');
+            temp.value = link;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('One-tap read-only link copied');
+          } catch {
+            showToast('Select and copy the link from the box');
+          }
         });
         $('closeSettingsBtn').addEventListener('click', () => $('settingsModal').classList.add('hidden'));
         $('saveSettingsBtn').addEventListener('click', async () => {
@@ -1565,6 +1635,7 @@
           localStorage.setItem(STORAGE_KEYS.token, $('cfgToken').value.trim());
           localStorage.setItem(STORAGE_KEYS.gemini, $('cfgGemini').value.trim());
           localStorage.setItem(STORAGE_KEYS.geminiModel, ($('cfgGeminiModel').value.trim() || 'gemini-3-flash-preview'));
+          if ($('cfgReadonly')) localStorage.setItem(STORAGE_KEYS.readonly, $('cfgReadonly').checked ? '1' : '0');
           $('settingsModal').classList.add('hidden');
           showToast('Settings saved');
           await syncFromSheet();
@@ -1628,6 +1699,10 @@
 
         $('addWineForm').addEventListener('submit', async (e) => {
           e.preventDefault();
+          if (isReadOnly()) {
+            showToast('Read-Only mode: cannot add bottles');
+            return;
+          }
           const fd = new FormData(e.target);
           const wine = Object.fromEntries(fd.entries());
           wine.ID = `W-${Date.now().toString().slice(-5)}`;
