@@ -50,7 +50,7 @@
     <header class="sticky top-0 z-30 backdrop-blur-md bg-white/90 dark:bg-[#0b0e14]/90 border-b border-slate-200/80 dark:border-slate-800/80">
       <div class="max-w-6xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <!-- Option 4: Art Deco Prestige Logo Emblem (Emerald & Gold) -->
+          <!-- Art Deco Prestige Logo Emblem (Emerald & Gold) -->
           <div class="w-9 h-9 rounded-xl bg-[#0d3b26] border border-[#d4af37]/60 text-[#d4af37] flex items-center justify-center shadow-sm shrink-0" title="DOC Cellar — Cellar Master & Sommelier">
             <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M10 54V30H14V23H19V17H26V12H38V17H45V23H50V30H54V54" stroke="#d4af37" stroke-width="2.4" stroke-linejoin="miter"/>
@@ -523,7 +523,8 @@
         currentTab: 'cellar',
         aiNotesCache: {},
         aiChatHistory: [],
-        aiFocusWineId: null
+        aiFocusWineId: null,
+        isSyncing: false
       };
 
       const $ = (id) => document.getElementById(id);
@@ -545,7 +546,6 @@
         return `$${Math.round(num(v)).toLocaleString('en-AU')}`;
       }
 
-      // Compute drinking window status using explicit sheet status, NV check, and current year ranges
       function computeWindowStatus(w) {
         const explicit = String(w?.['Window Status'] || '').trim();
         if (explicit) return explicit;
@@ -564,7 +564,6 @@
         return 'Drink Now';
       }
 
-      // Format a compact window label for list rows and modals
       function formatWindowRange(w, status) {
         if (status === 'NV' || /^nv$/i.test(String(w?.Vintage || '').trim())) return '';
         const pFrom = num(w?.['Prime From']);
@@ -580,7 +579,6 @@
         return '';
       }
 
-      // Map drinking window status to Tailwind badge classes
       function statusBadgeClass(status) {
         switch (status) {
           case 'Prime':
@@ -736,19 +734,23 @@
         return data;
       }
 
-      async function syncFromSheet() {
+      async function syncFromSheet(silent = false) {
         const { url, token } = getConfig();
         if (!url) {
           if (!state.active.length) loadDemoData();
           return;
         }
+        if (state.isSyncing) return;
+        state.isSyncing = true;
         const icon = $('refreshIcon');
         icon.classList.add('animate-spin');
         $('syncStatus').textContent = 'Syncing...';
         try {
           const sep = url.includes('?') ? '&' : '?';
-          const reqUrl = token ? `${url}${sep}token=${encodeURIComponent(token)}` : url;
-          const resp = await fetch(reqUrl);
+          const reqUrl = token
+            ? `${url}${sep}token=${encodeURIComponent(token)}&_t=${Date.now()}`
+            : `${url}${sep}_t=${Date.now()}`;
+          const resp = await fetch(reqUrl, { cache: 'no-store' });
           const data = await readJsonSafe(resp);
           state.active = Array.isArray(data?.active) ? data.active : [];
           state.archive = Array.isArray(data?.archive) ? data.archive : [];
@@ -759,14 +761,14 @@
           renderAll();
         } catch (err) {
           $('syncStatus').textContent = 'Offline / cache';
-          showToast(`Sync error: ${err.message}`);
+          if (!silent) showToast(`Sync error: ${err.message}`);
           if (!state.active.length) loadDemoData();
         } finally {
           icon.classList.remove('animate-spin');
+          state.isSyncing = false;
         }
       }
 
-      // ======================== GEMINI & AI ========================
       async function callGemini(prompt, inlineImage = null, opts = {}) {
         const { gemini, geminiModel } = getConfig();
         if (!gemini) throw new Error('Gemini API key not configured');
@@ -1075,19 +1077,36 @@
         }
       }
 
-      function adjustBottle(wineId, loc, delta) {
+      async function adjustBottle(wineId, loc, delta) {
         if (isReadOnly()) {
           showToast('Read-Only mode: bottle counts cannot be changed');
           return;
         }
         const w = state.active.find(x => String(x.ID) === String(wineId));
         if (!w) return;
-        const nextVal = Math.max(0, num(w[loc]) + delta);
+        const prevVal = num(w[loc]);
+        const nextVal = Math.max(0, prevVal + delta);
         w[loc] = nextVal;
         saveCache();
         renderAll();
         openDetail(wineId);
-        showToast(`${w.Producer} (${loc}): ${nextVal}`);
+
+        if (!state.isDemo && getConfig().url) {
+          try {
+            await apiPost({ action: 'adjust', id: w.ID, location: loc, delta });
+            await syncFromSheet(true);
+            openDetail(wineId);
+            showToast(`Saved ${w.Producer} (${loc}): ${nextVal}`);
+          } catch (err) {
+            w[loc] = prevVal;
+            saveCache();
+            renderAll();
+            openDetail(wineId);
+            showToast(`Sheet sync failed: ${err.message}`);
+          }
+        } else {
+          showToast(`${w.Producer} (${loc}): ${nextVal}`);
+        }
       }
 
       function switchTab(tab) {
@@ -1570,7 +1589,6 @@
         });
       }
 
-      // ======================== EVENTS & INIT ========================
       function applyTheme(mode) {
         document.documentElement.classList.toggle('dark', mode === 'dark');
         localStorage.setItem(STORAGE_KEYS.theme, mode);
@@ -1592,7 +1610,7 @@
         });
         document.querySelectorAll('[data-ai-prompt]').forEach(btn => btn.addEventListener('click', () => sendAiChatMessage(btn.dataset.aiPrompt)));
 
-        $('refreshBtn').addEventListener('click', syncFromSheet);
+        $('refreshBtn').addEventListener('click', () => syncFromSheet(false));
         $('themeBtn').addEventListener('click', () => applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark'));
 
         $('settingsBtn').addEventListener('click', () => {
@@ -1638,7 +1656,7 @@
           if ($('cfgReadonly')) localStorage.setItem(STORAGE_KEYS.readonly, $('cfgReadonly').checked ? '1' : '0');
           $('settingsModal').classList.add('hidden');
           showToast('Settings saved');
-          await syncFromSheet();
+          await syncFromSheet(false);
         });
         $('loadDemoBtn').addEventListener('click', () => {
           $('settingsModal').classList.add('hidden');
@@ -1716,7 +1734,7 @@
           if (!state.isDemo && getConfig().url) {
             try {
               await apiPost({ action: 'add', wine });
-              await syncFromSheet();
+              await syncFromSheet(true);
             } catch (err) {
               showToast(`Saved locally; sheet sync failed: ${err.message}`);
             }
@@ -1737,10 +1755,15 @@
         if (loadCache() && state.active.length) {
           if (state.isDemo) $('demoBadge').classList.remove('hidden');
           renderAll();
-          if (getConfig().url && !state.isDemo) syncFromSheet();
+          if (getConfig().url && !state.isDemo) syncFromSheet(true);
         } else {
           loadDemoData();
         }
+        setInterval(() => {
+          if (document.visibilityState === 'visible' && !state.isDemo && getConfig().url) {
+            syncFromSheet(true);
+          }
+        }, 30000);
       });
     })();
   </script>
