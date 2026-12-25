@@ -3,16 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DOC Cellar — Cellar Master &amp; Sommelier</title>
+  <title>DOC Cellar</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
           colors: {
-            burgundy: { 500: '#8b2635', 600: '#6e1c28' },
-            gold: { 400: '#d4af37', 500: '#b89228' }
+            burgundy: {
+              50: '#eef7f2',
+              100: '#d4ebdf',
+              500: '#16653f',
+              600: '#0d3b26',
+              700: '#0a2f1e',
+              900: '#051a11'
+            },
+            gold: {
+              400: '#d4af37',
+              500: '#b89228'
+            }
           }
         }
       }
@@ -35,6 +50,7 @@
     <header class="sticky top-0 z-30 backdrop-blur-md bg-white/90 dark:bg-[#0b0e14]/90 border-b border-slate-200/80 dark:border-slate-800/80">
       <div class="max-w-6xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
+          <!-- Option 4: Art Deco Prestige Logo Emblem (Emerald & Gold) -->
           <div class="w-9 h-9 rounded-xl bg-[#0d3b26] border border-[#d4af37]/60 text-[#d4af37] flex items-center justify-center shadow-sm shrink-0" title="DOC Cellar — Cellar Master & Sommelier">
             <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M10 54V30H14V23H19V17H26V12H38V17H45V23H50V30H54V54" stroke="#d4af37" stroke-width="2.4" stroke-linejoin="miter"/>
@@ -98,8 +114,11 @@
 
     <!-- ======================= MAIN CONTENT ======================= -->
     <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 pt-4 space-y-4">
+
+      <!-- KPI Strip -->
       <section id="kpiStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3"></section>
 
+      <!-- TAB 1: CELLAR -->
       <section id="tab-cellar" class="space-y-3 animate-fade">
         <div class="p-3 rounded-2xl bg-white dark:bg-[#151a24] border border-slate-200/80 dark:border-slate-800/80 space-y-2.5">
           <div class="flex flex-col sm:flex-row gap-2">
@@ -109,6 +128,7 @@
             </div>
             <button id="clearFiltersBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition shrink-0">Reset</button>
           </div>
+
           <div class="flex flex-wrap gap-1.5 items-center text-xs">
             <select id="filterLocation" class="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700">
               <option value="All">All Locations</option>
@@ -129,6 +149,7 @@
             </select>
             <span id="resultCount" class="ml-auto text-[11px] text-slate-500 dark:text-slate-400"></span>
           </div>
+
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 border-t border-slate-100 dark:border-slate-800/80 text-xs">
             <div class="flex items-center gap-1.5">
               <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 shrink-0">Cellar From</span>
@@ -148,9 +169,11 @@
             </div>
           </div>
         </div>
+
         <div id="cellarList" class="space-y-2"></div>
       </section>
 
+      <!-- TAB 2: SOMMELIER -->
       <section id="tab-sommelier" class="hidden space-y-4 animate-fade">
         <div class="p-4 rounded-2xl bg-white dark:bg-[#151a24] border border-slate-200/80 dark:border-slate-800/80 space-y-3">
           <div class="flex items-center justify-between gap-2">
@@ -164,24 +187,39 @@
             </div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
-            <select id="sommFood" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700"><option value="Any">Food: Any</option></select>
+            <select id="sommFood" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700">
+              <option value="Any">Food: Any</option>
+            </select>
             <select id="sommLocation" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700">
-              <option value="Any">Location: Any</option><option value="Home">Home</option><option value="WineArk">WineArk</option><option value="Canberra">Canberra</option>
+              <option value="Any">Location: Any</option>
+              <option value="Home">Home</option>
+              <option value="WineArk">WineArk</option>
+              <option value="Canberra">Canberra</option>
             </select>
             <select id="sommOccasion" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700">
-              <option value="Any">Occasion: Any</option><option value="Weeknight">Weeknight</option><option value="Dinner Party">Dinner Party</option><option value="Celebration">Celebration</option>
+              <option value="Any">Occasion: Any</option>
+              <option value="Weeknight">Weeknight</option>
+              <option value="Dinner Party">Dinner Party</option>
+              <option value="Celebration">Celebration</option>
             </select>
             <select id="sommStyle" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700">
-              <option value="Any">Style: Any</option><option value="Red">Red</option><option value="White">White</option><option value="Sparkling">Sparkling</option>
+              <option value="Any">Style: Any</option>
+              <option value="Red">Red</option>
+              <option value="White">White</option>
+              <option value="Sparkling">Sparkling</option>
             </select>
             <select id="sommWindow" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700">
-              <option value="Any">Window: Any</option><option value="Prime">Prime Only</option><option value="Drink Now">Drink Now / Prime</option>
+              <option value="Any">Window: Any</option>
+              <option value="Prime">Prime Only</option>
+              <option value="Drink Now">Drink Now / Prime</option>
             </select>
           </div>
         </div>
         <div id="sommAiCard" class="hidden p-4 rounded-2xl bg-[#0d3b26]/10 dark:bg-[#0d3b26]/40 border border-gold-400/40 space-y-2 animate-fade">
           <div class="flex items-center justify-between gap-2">
-            <div class="text-xs font-bold text-burgundy-600 dark:text-gold-400 flex items-center gap-1.5"><span>✦</span> <span>AI Sommelier Recommendation</span></div>
+            <div class="text-xs font-bold text-burgundy-600 dark:text-gold-400 flex items-center gap-1.5">
+              <span>✦</span> <span>AI Sommelier Recommendation</span>
+            </div>
             <span id="sommAiMeta" class="text-[10px] text-slate-500 dark:text-slate-300"></span>
           </div>
           <div id="sommAiBody" class="text-xs leading-relaxed text-slate-700 dark:text-slate-200 whitespace-pre-wrap"></div>
@@ -189,56 +227,133 @@
         <div id="sommelierList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </section>
 
+      <!-- TAB 3: ADD WINE -->
       <section id="tab-add" class="hidden animate-fade">
         <div class="max-w-3xl mx-auto p-4 sm:p-6 rounded-2xl bg-white dark:bg-[#151a24] border border-slate-200/80 dark:border-slate-800/80 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-lg font-bold">Add Bottle to Cellar</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Type Vintage + Producer/Wine to auto-fill windows &amp; varietal.</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Scan a label, or type Vintage + Wine/Producer to auto-fill windows &amp; varietal.</p>
             </div>
-            <button id="aiAutoFillBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-gold-400 border border-amber-500/30 transition">✦ AI Auto-Fill</button>
+            <div class="flex items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer transition">
+                <span>📷 Scan Label</span>
+                <input id="labelScanInput" type="file" accept="image/*" capture="environment" class="hidden" />
+              </label>
+              <button id="aiAutoFillBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-gold-400 border border-amber-500/30 transition">
+                <span>✦ AI Auto-Fill</span>
+              </button>
+            </div>
           </div>
+
           <div id="scanStatus" class="hidden p-3 rounded-xl text-xs bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"></div>
+
           <form id="addWineForm" class="space-y-4 text-xs">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div><label class="block font-semibold mb-1">Vintage</label><input name="Vintage" id="fVintage" type="text" placeholder="2018 or NV" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" /></div>
-              <div class="sm:col-span-2"><label class="block font-semibold mb-1">Producer *</label><input name="Producer" id="fProducer" type="text" required placeholder="e.g. Penfolds" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" /></div>
+              <div>
+                <label class="block font-semibold mb-1">Vintage</label>
+                <input name="Vintage" id="fVintage" type="text" placeholder="e.g. 2018 or NV" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-semibold mb-1">Producer *</label>
+                <input name="Producer" id="fProducer" type="text" required placeholder="e.g. Penfolds, Henschke, Billecart-Salmon" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" />
+              </div>
             </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div><label class="block font-semibold mb-1">Wine / Type</label><input name="Type" id="fType" type="text" placeholder="e.g. Bin 389" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" /></div>
-              <div><label class="block font-semibold mb-1">Varietal</label><input name="Varietal" id="fVarietal" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" /></div>
+              <div>
+                <label class="block font-semibold mb-1">Wine / Cuvee / Type</label>
+                <input name="Type" id="fType" type="text" placeholder="e.g. Bin 389, Hill of Grace, Brut Reserve" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Varietal</label>
+                <input name="Varietal" id="fVarietal" type="text" placeholder="e.g. Cabernet Shiraz" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" />
+              </div>
               <div>
                 <label class="block font-semibold mb-1">Style</label>
                 <select name="Style" id="fStyle" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700">
-                  <option value="Red">Red</option><option value="White">White</option><option value="Sparkling">Sparkling</option><option value="Rose">Rose</option><option value="Dessert / Fortified">Dessert / Fortified</option>
+                  <option value="Red">Red</option>
+                  <option value="White">White</option>
+                  <option value="Sparkling">Sparkling</option>
+                  <option value="Rose">Rose</option>
+                  <option value="Dessert / Fortified">Dessert / Fortified</option>
                 </select>
               </div>
             </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div><label class="block font-semibold mb-1">Region</label><input name="Region" id="fRegion" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" /></div>
-              <div><label class="block font-semibold mb-1">State</label><input name="State" id="fState" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" /></div>
-              <div><label class="block font-semibold mb-1">Country</label><input name="Country" id="fCountry" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" /></div>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-              <div><label class="block font-semibold mb-1">Home</label><input name="Home" type="number" min="0" value="1" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" /></div>
-              <div><label class="block font-semibold mb-1">WineArk</label><input name="WineArk" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" /></div>
-              <div><label class="block font-semibold mb-1">Canberra</label><input name="Canberra" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" /></div>
-              <div><label class="block font-semibold mb-1">Size</label><input name="Size" id="fSize" type="text" value="750ml" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" /></div>
-              <div><label class="block font-semibold mb-1">Value (AUD)</label><input name="Value" id="fValue" type="number" min="0" step="1" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" /></div>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-              <div><label class="block font-semibold mb-1">From</label><input name="From" id="fFrom" type="number" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" /></div>
-              <div><label class="block font-semibold mb-1">To</label><input name="To" id="fTo" type="number" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" /></div>
-              <div><label class="block font-semibold mb-1">Prime From</label><input name="Prime From" id="fPrimeFrom" type="number" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" /></div>
-              <div><label class="block font-semibold mb-1">Prime To</label><input name="Prime To" id="fPrimeTo" type="number" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" /></div>
               <div>
-                <label class="block font-semibold mb-1">Status</label>
+                <label class="block font-semibold mb-1">Region</label>
+                <input name="Region" id="fRegion" type="text" placeholder="e.g. Barossa Valley" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">State</label>
+                <input name="State" id="fState" type="text" placeholder="e.g. SA, NSW, Champagne" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Country</label>
+                <input name="Country" id="fCountry" type="text" placeholder="e.g. Australia, France" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              <div>
+                <label class="block font-semibold mb-1">Home</label>
+                <input name="Home" type="number" min="0" value="1" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">WineArk</label>
+                <input name="WineArk" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Canberra</label>
+                <input name="Canberra" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Size</label>
+                <input name="Size" id="fSize" type="text" value="750ml" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Value (AUD)</label>
+                <input name="Value" id="fValue" type="number" min="0" step="1" placeholder="120" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              <div>
+                <label class="block font-semibold mb-1">Window From</label>
+                <input name="From" id="fFrom" type="number" placeholder="2024" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Window To</label>
+                <input name="To" id="fTo" type="number" placeholder="2038" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Prime From</label>
+                <input name="Prime From" id="fPrimeFrom" type="number" placeholder="2027" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Prime To</label>
+                <input name="Prime To" id="fPrimeTo" type="number" placeholder="2034" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Window Status</label>
                 <select name="Window Status" id="fWindowStatus" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700">
-                  <option value="">Auto</option><option value="Prime">Prime</option><option value="Drink Now">Drink Now</option><option value="Cellar / Hold">Cellar / Hold</option><option value="NV">NV</option><option value="Past Window">Past Window</option>
+                  <option value="">Auto</option>
+                  <option value="Prime">Prime</option>
+                  <option value="Drink Now">Drink Now</option>
+                  <option value="Cellar / Hold">Cellar / Hold</option>
+                  <option value="NV">NV</option>
+                  <option value="Past Window">Past Window</option>
                 </select>
               </div>
             </div>
-            <div><label class="block font-semibold mb-1">Food Pairing</label><input name="Food Pairing" id="fPairing" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" /></div>
+
+            <div>
+              <label class="block font-semibold mb-1">Food Pairing</label>
+              <input name="Food Pairing" id="fPairing" type="text" placeholder="e.g. Beef, Lamb, Hard Cheese" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" />
+            </div>
+
             <div class="flex items-center justify-end gap-2 pt-2">
               <button type="reset" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold">Clear</button>
               <button type="submit" class="px-5 py-2.5 rounded-xl bg-burgundy-600 hover:bg-burgundy-500 text-white font-semibold shadow-sm transition">Save to Cellar</button>
@@ -247,79 +362,115 @@
         </div>
       </section>
 
+      <!-- TAB 4: ANALYTICS -->
       <section id="tab-analytics" class="hidden space-y-4 animate-fade">
         <div id="analyticsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </section>
 
+      <!-- TAB 5: ARCHIVE -->
       <section id="tab-archive" class="hidden space-y-3 animate-fade">
         <div class="p-3 rounded-2xl bg-white dark:bg-[#151a24] border border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between">
-          <div><h2 class="text-sm font-bold">Consumed Archive</h2><p id="archiveCount" class="text-xs text-slate-500 dark:text-slate-400">0 lots</p></div>
+          <div>
+            <h2 class="text-sm font-bold">Consumed Archive</h2>
+            <p id="archiveCount" class="text-xs text-slate-500 dark:text-slate-400">0 lots</p>
+          </div>
         </div>
         <div id="archiveList" class="space-y-2"></div>
       </section>
     </main>
   </div>
 
-  <!-- Detail Modal -->
+  <!-- ======================= WINE DETAIL MODAL ======================= -->
   <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-white dark:bg-[#151a24] border border-slate-200 dark:border-slate-800 shadow-2xl animate-fade">
       <div id="detailContent"></div>
     </div>
   </div>
 
-  <!-- AI Chat Modal -->
+  <!-- ======================= EMBEDDED AI ASSISTANT MODAL ======================= -->
   <div id="aiChatModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="w-full sm:max-w-lg h-[82vh] sm:h-[640px] flex flex-col rounded-t-2xl sm:rounded-2xl bg-white dark:bg-[#151a24] border border-slate-200 dark:border-slate-800 shadow-2xl animate-fade overflow-hidden">
-      <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+      <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 bg-white dark:bg-[#151a24]">
         <div>
-          <h2 class="text-sm font-bold flex items-center gap-1.5"><span class="text-gold-500">✦</span> DOC Cellar AI</h2>
-          <p id="aiChatContextLabel" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Knows your active cellar</p>
+          <h2 class="text-sm font-bold flex items-center gap-1.5">
+            <span class="text-gold-500">✦</span> DOC Cellar AI
+          </h2>
+          <p id="aiChatContextLabel" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Knows your active cellar, windows &amp; pairings</p>
         </div>
         <div class="flex items-center gap-1.5">
           <button id="aiClearChatBtn" type="button" class="px-2 py-1 rounded-lg text-[11px] text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Clear</button>
-          <button id="closeAiChatBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+          <button id="closeAiChatBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
         </div>
       </div>
+
+      <div class="px-3 py-2 border-b border-slate-100 dark:border-slate-800/80 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+        <button type="button" data-ai-prompt="What should I open tonight from Home?" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800 hover:bg-burgundy-600/15 whitespace-nowrap">Open tonight?</button>
+        <button type="button" data-ai-prompt="Compare my active vintages and tell me which ones are closing their Prime window soon." class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800 hover:bg-burgundy-600/15 whitespace-nowrap">Prime closing soon</button>
+        <button type="button" data-ai-prompt="Give me a quick tasting note and food pairing for my highest-value bottle." class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800 hover:bg-burgundy-600/15 whitespace-nowrap">Top bottle notes</button>
+      </div>
+
       <div id="aiChatMessages" class="flex-1 overflow-y-auto p-3.5 space-y-3 text-xs"></div>
-      <form id="aiChatForm" class="p-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 shrink-0">
-        <input id="aiChatInput" type="text" placeholder="Ask about a bottle, pairing, or window..." class="flex-1 px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" />
-        <button id="aiChatSendBtn" type="submit" class="px-3.5 py-2 rounded-xl bg-burgundy-600 hover:bg-burgundy-500 text-white text-xs font-semibold">Send</button>
+
+      <form id="aiChatForm" class="p-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 bg-white dark:bg-[#151a24] shrink-0">
+        <input id="aiChatInput" type="text" placeholder="Ask about a bottle, tasting notes, comparisons..." class="flex-1 px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-burgundy-500/50" />
+        <button id="aiChatSendBtn" type="submit" class="px-3.5 py-2 rounded-xl bg-burgundy-600 hover:bg-burgundy-500 text-white text-xs font-semibold transition shrink-0">Send</button>
       </form>
     </div>
   </div>
 
-  <!-- Settings Modal -->
+  <!-- ======================= SETTINGS MODAL ======================= -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl bg-white dark:bg-[#151a24] border border-slate-200 dark:border-slate-800 shadow-2xl p-5 space-y-4 animate-fade">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-bold">Cellar Settings</h2>
-        <button id="closeSettingsBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+        <button id="closeSettingsBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
       <div class="space-y-3 text-xs">
-        <div><label class="block font-semibold mb-1">Google Apps Script Web App URL</label><input id="cfgUrl" type="url" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" /></div>
-        <div><label class="block font-semibold mb-1">Passcode / Token</label><input id="cfgToken" type="password" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" /></div>
-        <div><label class="block font-semibold mb-1">Gemini API Key (optional)</label><input id="cfgGemini" type="password" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" /></div>
-        <div><label class="block font-semibold mb-1">Gemini Model</label><input id="cfgGeminiModel" type="text" placeholder="gemini-3-flash-preview" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" /></div>
+        <div>
+          <label class="block font-semibold mb-1">Google Apps Script Web App URL</label>
+          <input id="cfgUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Passcode / Token (optional)</label>
+          <input id="cfgToken" type="password" placeholder="Optional sheet token" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Gemini API Key (optional)</label>
+          <input id="cfgGemini" type="password" placeholder="AIza..." class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" />
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Stored only in your browser's localStorage.</p>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Gemini Model (Vision &amp; Notes)</label>
+          <input id="cfgGeminiModel" type="text" placeholder="gemini-3-flash-preview" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" />
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Defaults to <code>gemini-3-flash-preview</code> with automatic fallback if unavailable.</p>
+        </div>
         <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-800 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <label for="cfgReadonly" class="font-semibold cursor-pointer">Read-Only Mode (no edits)</label>
             <input id="cfgReadonly" type="checkbox" class="w-4 h-4 accent-burgundy-600 rounded" />
           </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Create a one-tap link for friends (excludes your Gemini API key):</p>
           <div class="flex items-center gap-2">
-            <input id="shareLinkOutput" type="text" readonly class="flex-1 px-2.5 py-1.5 rounded-lg text-[11px] bg-white dark:bg-[#151a24] border border-slate-200 dark:border-slate-700" />
-            <button id="copyShareLinkBtn" type="button" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-burgundy-600 text-white shrink-0">Copy Link</button>
+            <input id="shareLinkOutput" type="text" readonly placeholder="Enter Apps Script URL above first" class="flex-1 px-2.5 py-1.5 rounded-lg text-[11px] bg-white dark:bg-[#151a24] border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300" />
+            <button id="copyShareLinkBtn" type="button" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-burgundy-600 hover:bg-burgundy-500 text-white shrink-0">Copy Link</button>
           </div>
         </div>
       </div>
       <div class="flex items-center justify-between gap-2 pt-2">
-        <button id="loadDemoBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">Load Demo Data</button>
-        <button id="saveSettingsBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-burgundy-600 text-white">Save &amp; Sync</button>
+        <button id="loadDemoBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Load Demo Data</button>
+        <button id="saveSettingsBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-burgundy-600 hover:bg-burgundy-500 text-white">Save &amp; Sync</button>
       </div>
     </div>
   </div>
 
+  <!-- Toast -->
   <div id="toast" class="hidden fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xl"></div>
 
+  <!-- Mobile Bottom Nav -->
   <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#0b0e14]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-5 py-1.5 text-[10px] font-semibold">
     <button data-tab="cellar" class="nav-btn flex flex-col items-center gap-0.5 py-1 rounded-lg"><span>🍷</span><span>Cellar</span></button>
     <button data-tab="sommelier" class="nav-btn flex flex-col items-center gap-0.5 py-1 rounded-lg"><span>✨</span><span>Somm</span></button>
@@ -331,43 +482,120 @@
   <script>
     (function () {
       const CURRENT_YEAR = new Date().getFullYear();
-      const STORAGE_KEYS = {
-        url: 'doc_cellar_url', token: 'doc_cellar_token', gemini: 'doc_cellar_gemini',
-        geminiModel: 'doc_cellar_gemini_model', readonly: 'doc_cellar_readonly',
-        theme: 'doc_cellar_theme', cache: 'doc_cellar_cache_v1'
-      };
-      const DEMO_ACTIVE = [
-        { ID: 'W-001', Vintage: '2018', Producer: 'Penfolds', Type: 'Bin 389', Varietal: 'Cabernet Shiraz', Style: 'Red', Region: 'Barossa / Coonawarra', State: 'SA', Country: 'Australia', Home: 2, WineArk: 4, Canberra: 0, Size: '750ml', Value: 115, From: 2022, To: 2038, 'Prime From': 2025, 'Prime To': 2033, 'Window Status': 'Prime', 'Food Pairing': 'Beef, Lamb, Hard Cheese' }
-      ];
-      const state = {
-        active: [], archive: [], isDemo: false, search: '',
-        filters: { location: 'All', status: 'All', pairing: 'All', cellarFrom: '', cellarTo: '', primeFrom: '', primeTo: '' },
-        somm: { food: 'Any', location: 'Any', occasion: 'Any', style: 'Any', window: 'Any' },
-        currentTab: 'cellar', aiNotesCache: {}, aiChatHistory: [], aiFocusWineId: null
-      };
-      const $ = (id) => document.getElementById(id);
-      const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-      const num = (v) => { const n = Number(String(v ?? '').replace(/[^0-9.-]/g, '')); return Number.isFinite(n) ? n : 0; };
-      const totalBottles = (w) => num(w.Home) + num(w.WineArk) + num(w.Canberra);
-      const formatAud = (v) => `$${Math.round(num(v)).toLocaleString('en-AU')}`;
 
+      const STORAGE_KEYS = {
+        url: 'doc_cellar_url',
+        token: 'doc_cellar_token',
+        gemini: 'doc_cellar_gemini',
+        geminiModel: 'doc_cellar_gemini_model',
+        readonly: 'doc_cellar_readonly',
+        theme: 'doc_cellar_theme',
+        cache: 'doc_cellar_cache_v1'
+      };
+
+      const DEMO_ACTIVE = [
+        { ID: 'W-001', Vintage: '2018', Producer: 'Penfolds', Type: 'Bin 389', Varietal: 'Cabernet Shiraz', Style: 'Red', Region: 'Barossa / Coonawarra', State: 'SA', Country: 'Australia', Home: 2, WineArk: 4, Canberra: 0, Size: '750ml', Value: 115, From: 2022, To: 2038, 'Prime From': 2025, 'Prime To': 2033, 'Window Status': 'Prime', 'Food Pairing': 'Beef, Lamb, Hard Cheese' },
+        { ID: 'W-002', Vintage: '2016', Producer: 'Henschke', Type: 'Keyneton Euphonium', Varietal: 'Shiraz Cabernet Merlot', Style: 'Red', Region: 'Barossa Valley', State: 'SA', Country: 'Australia', Home: 1, WineArk: 2, Canberra: 0, Size: '750ml', Value: 85, From: 2020, To: 2034, 'Prime From': 2024, 'Prime To': 2030, 'Window Status': 'Prime', 'Food Pairing': 'Lamb, Beef' },
+        { ID: 'W-003', Vintage: 'NV', Producer: 'Billecart-Salmon', Type: 'Brut Reserve', Varietal: 'Pinot Noir Chardonnay Meunier', Style: 'Sparkling', Region: 'Champagne', State: '', Country: 'France', Home: 3, WineArk: 0, Canberra: 0, Size: '750ml', Value: 95, From: '', To: '', 'Prime From': '', 'Prime To': '', 'Window Status': 'NV', 'Food Pairing': 'Aperitif, Seafood' },
+        { ID: 'W-004', Vintage: '2021', Producer: 'Grosset', Type: 'Polish Hill', Varietal: 'Riesling', Style: 'White', Region: 'Clare Valley', State: 'SA', Country: 'Australia', Home: 2, WineArk: 3, Canberra: 1, Size: '750ml', Value: 92, From: 2023, To: 2036, 'Prime From': 2026, 'Prime To': 2032, 'Window Status': 'Drink Now', 'Food Pairing': 'Seafood, Poultry' },
+        { ID: 'W-005', Vintage: '2012', Producer: 'Mount Mary', Type: 'Quintet', Varietal: 'Bordeaux Blend', Style: 'Red', Region: 'Yarra Valley', State: 'VIC', Country: 'Australia', Home: 0, WineArk: 2, Canberra: 0, Size: '750ml', Value: 240, From: 2018, To: 2032, 'Prime From': 2022, 'Prime To': 2028, 'Window Status': 'Prime', 'Food Pairing': 'Beef, Lamb' }
+      ];
+
+      const DEMO_ARCHIVE = [
+        { ID: 'A-001', Vintage: '2015', Producer: 'Leeuwin Estate', Type: 'Art Series Chardonnay', Varietal: 'Chardonnay', Style: 'White', Region: 'Margaret River', State: 'WA', Country: 'Australia', Home: 0, WineArk: 0, Canberra: 0, Size: '750ml', Value: 150, 'Window Status': 'Prime', ConsumedDate: '2025-11-18' }
+      ];
+
+      const state = {
+        active: [],
+        archive: [],
+        isDemo: false,
+        search: '',
+        filters: {
+          location: 'All',
+          status: 'All',
+          pairing: 'All',
+          cellarFrom: '',
+          cellarTo: '',
+          primeFrom: '',
+          primeTo: ''
+        },
+        somm: { food: 'Any', location: 'Any', occasion: 'Any', style: 'Any', window: 'Any' },
+        currentTab: 'cellar',
+        aiNotesCache: {},
+        aiChatHistory: [],
+        aiFocusWineId: null
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function esc(v) {
+        return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function num(v) {
+        const n = Number(String(v ?? '').replace(/[^0-9.-]/g, ''));
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      function totalBottles(w) {
+        return num(w.Home) + num(w.WineArk) + num(w.Canberra);
+      }
+
+      function formatAud(v) {
+        return `$${Math.round(num(v)).toLocaleString('en-AU')}`;
+      }
+
+      // Compute drinking window status using explicit sheet status, NV check, and current year ranges
       function computeWindowStatus(w) {
         const explicit = String(w?.['Window Status'] || '').trim();
         if (explicit) return explicit;
         if (/^nv$/i.test(String(w?.Vintage || '').trim())) return 'NV';
-        const pFrom = num(w?.['Prime From']), pTo = num(w?.['Prime To']);
+
+        const pFrom = num(w?.['Prime From']);
+        const pTo = num(w?.['Prime To']);
         if (pFrom && pTo && CURRENT_YEAR >= pFrom && CURRENT_YEAR <= pTo) return 'Prime';
+        if (pFrom && !pTo && CURRENT_YEAR >= pFrom) return 'Prime';
+
+        const from = num(w?.From);
         const to = num(w?.To);
         if (to && CURRENT_YEAR > to) return 'Past Window';
+        if (from && CURRENT_YEAR < from) return 'Cellar / Hold';
+        if ((from && CURRENT_YEAR >= from) || (pTo && CURRENT_YEAR > pTo)) return 'Drink Now';
         return 'Drink Now';
       }
 
+      // Format a compact window label for list rows and modals
+      function formatWindowRange(w, status) {
+        if (status === 'NV' || /^nv$/i.test(String(w?.Vintage || '').trim())) return '';
+        const pFrom = num(w?.['Prime From']);
+        const pTo = num(w?.['Prime To']);
+        if (status === 'Prime' && (pFrom || pTo)) {
+          return pFrom && pTo ? `Prime ${pFrom}–${pTo}` : `Prime ${pFrom || pTo}`;
+        }
+        const from = num(w?.From);
+        const to = num(w?.To);
+        if (from && to) return `${from}–${to}`;
+        if (from) return `${from}+`;
+        if (to) return `to ${to}`;
+        return '';
+      }
+
+      // Map drinking window status to Tailwind badge classes
       function statusBadgeClass(status) {
-        return {
-          Prime: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
-          'Drink Now': 'bg-amber-500/15 text-amber-700 dark:text-gold-400 border-amber-500/30',
-          NV: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30'
-        }[status] || 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30';
+        switch (status) {
+          case 'Prime':
+            return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
+          case 'Drink Now':
+            return 'bg-amber-500/15 text-amber-700 dark:text-gold-400 border-amber-500/30';
+          case 'Cellar / Hold':
+            return 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30';
+          case 'NV':
+            return 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30';
+          case 'Past Window':
+            return 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30';
+          default:
+            return 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30';
+        }
       }
 
       let toastTimer = null;
@@ -379,19 +607,42 @@
         toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
       }
 
-      function getConfig() {
-        const params = new URLSearchParams(window.location.search);
-        const urlReadonly = params.get('readonly') === '1' || params.get('view') === 'readonly';
-        const storedReadonly = localStorage.getItem(STORAGE_KEYS.readonly) === '1';
-        let sharedUrl = '', sharedToken = '', sharedReadonly = false;
+      async function readJsonSafe(resp) {
+        const raw = await resp.text();
+        if (!raw) return null;
         try {
-          const m = (window.location.hash || '').match(/share=([^&]+)/);
-          if (m) {
-            const b64 = decodeURIComponent(m[1]).replace(/-/g, '+').replace(/_/g, '/');
-            const decoded = JSON.parse(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4)));
-            if (decoded?.u) { sharedUrl = decoded.u.trim(); sharedToken = String(decoded.t || '').trim(); sharedReadonly = true; }
+          return JSON.parse(raw);
+        } catch {
+          if (/^\s*</.test(raw)) {
+            throw new Error('Server returned HTML instead of JSON (check Apps Script access or API key).');
+          }
+          throw new Error('Invalid JSON response from server.');
+        }
+      }
+
+      function getConfig() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlReadonly = urlParams.get('readonly') === '1' || urlParams.get('view') === 'readonly';
+        const storedReadonly = localStorage.getItem(STORAGE_KEYS.readonly) === '1';
+
+        let sharedUrl = '';
+        let sharedToken = '';
+        let sharedReadonly = false;
+        try {
+          const hash = window.location.hash || '';
+          const match = hash.match(/share=([^&]+)/);
+          if (match) {
+            const b64 = decodeURIComponent(match[1]).replace(/-/g, '+').replace(/_/g, '/');
+            const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
+            const decoded = JSON.parse(atob(padded));
+            if (decoded && typeof decoded.u === 'string') {
+              sharedUrl = decoded.u.trim();
+              sharedToken = typeof decoded.t === 'string' ? decoded.t.trim() : '';
+              sharedReadonly = true;
+            }
           }
         } catch {}
+
         return {
           url: sharedUrl || (localStorage.getItem(STORAGE_KEYS.url) || '').trim(),
           token: sharedUrl ? sharedToken : (localStorage.getItem(STORAGE_KEYS.token) || '').trim(),
@@ -401,37 +652,104 @@
         };
       }
 
-      const isReadOnly = () => getConfig().readonly;
-      const saveCache = () => { try { localStorage.setItem(STORAGE_KEYS.cache, JSON.stringify({ active: state.active, archive: state.archive, isDemo: state.isDemo })); } catch {} };
+      function buildReadOnlyShareLink(urlOverride, tokenOverride) {
+        const url = String(urlOverride ?? $('cfgUrl')?.value ?? getConfig().url ?? '').trim();
+        if (!url) return '';
+        const token = String(tokenOverride ?? $('cfgToken')?.value ?? getConfig().token ?? '').trim();
+        const payload = JSON.stringify({ u: url, t: token });
+        const bytes = new TextEncoder().encode(payload);
+        let bin = '';
+        bytes.forEach(b => { bin += String.fromCharCode(b); });
+        const b64url = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        const base = `${window.location.origin}${window.location.pathname}`;
+        return `${base}?readonly=1#share=${encodeURIComponent(b64url)}`;
+      }
+
+      function isReadOnly() {
+        return getConfig().readonly;
+      }
+
+      function applyReadOnlyUi() {
+        const ro = isReadOnly();
+        document.querySelectorAll('[data-tab="add"]').forEach(el => {
+          el.classList.toggle('hidden', ro);
+        });
+        const badge = $('syncStatus');
+        if (badge && ro && !badge.textContent.includes('Read-Only')) {
+          badge.textContent = `${badge.textContent} · Read-Only`;
+        }
+      }
+
+      function saveCache() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.cache, JSON.stringify({
+            active: state.active,
+            archive: state.archive,
+            isDemo: state.isDemo,
+            savedAt: new Date().toISOString()
+          }));
+        } catch {}
+      }
 
       function loadCache() {
         try {
-          const p = JSON.parse(localStorage.getItem(STORAGE_KEYS.cache) || 'null');
-          if (Array.isArray(p?.active)) { state.active = p.active; state.archive = p.archive || []; state.isDemo = Boolean(p.isDemo); return true; }
+          const raw = localStorage.getItem(STORAGE_KEYS.cache);
+          if (!raw) return false;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.active)) {
+            state.active = parsed.active;
+            state.archive = Array.isArray(parsed.archive) ? parsed.archive : [];
+            state.isDemo = Boolean(parsed.isDemo);
+            return true;
+          }
         } catch {}
         return false;
       }
 
+      function loadDemoData() {
+        state.active = structuredClone(DEMO_ACTIVE);
+        state.archive = structuredClone(DEMO_ARCHIVE);
+        state.isDemo = true;
+        saveCache();
+        $('demoBadge').classList.remove('hidden');
+        $('syncStatus').textContent = 'Demo cellar loaded';
+        renderAll();
+        showToast('Loaded demo cellar');
+      }
+
       async function apiPost(payload) {
-        if (isReadOnly()) throw new Error('Read-Only mode');
+        if (isReadOnly()) {
+          throw new Error('Read-Only mode is enabled — changes are disabled.');
+        }
         const { url, token } = getConfig();
-        if (!url) throw new Error('No Apps Script URL configured');
-        const resp = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(token ? { ...payload, token } : payload) });
-        const data = await resp.json();
-        if (!resp.ok || data?.ok === false) throw new Error(data?.error || 'Sync failed');
+        if (!url) throw new Error('No Google Apps Script URL configured');
+        const body = token ? { ...payload, token } : payload;
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(body)
+        });
+        const data = await readJsonSafe(resp);
+        if (!resp.ok || data?.ok === false) {
+          throw new Error(data?.error || `Sync failed (${resp.status})`);
+        }
         return data;
       }
 
       async function syncFromSheet() {
         const { url, token } = getConfig();
-        if (!url) return;
+        if (!url) {
+          if (!state.active.length) loadDemoData();
+          return;
+        }
         const icon = $('refreshIcon');
         icon.classList.add('animate-spin');
         $('syncStatus').textContent = 'Syncing...';
         try {
           const sep = url.includes('?') ? '&' : '?';
-          const resp = await fetch(token ? `${url}${sep}token=${encodeURIComponent(token)}` : url);
-          const data = await resp.json();
+          const reqUrl = token ? `${url}${sep}token=${encodeURIComponent(token)}` : url;
+          const resp = await fetch(reqUrl);
+          const data = await readJsonSafe(resp);
           state.active = Array.isArray(data?.active) ? data.active : [];
           state.archive = Array.isArray(data?.archive) ? data.archive : [];
           state.isDemo = false;
@@ -442,140 +760,978 @@
         } catch (err) {
           $('syncStatus').textContent = 'Offline / cache';
           showToast(`Sync error: ${err.message}`);
+          if (!state.active.length) loadDemoData();
         } finally {
           icon.classList.remove('animate-spin');
         }
       }
 
-      async function adjustBottle(wineId, loc, delta) {
+      // ======================== GEMINI & AI ========================
+      async function callGemini(prompt, inlineImage = null, opts = {}) {
+        const { gemini, geminiModel } = getConfig();
+        if (!gemini) throw new Error('Gemini API key not configured');
+
+        const candidates = Array.from(new Set([
+          geminiModel,
+          'gemini-3-flash-preview',
+          'gemini-2.5-flash'
+        ].filter(Boolean)));
+
+        const parts = [{ text: prompt }];
+        if (inlineImage) parts.push({ inline_data: inlineImage });
+
+        const contents = Array.isArray(opts.contents) && opts.contents.length
+          ? opts.contents
+          : [{ role: 'user', parts }];
+
+        const payload = {
+          contents,
+          generationConfig: { temperature: opts.temperature ?? 0.35 }
+        };
+        if (opts.systemInstruction) {
+          payload.systemInstruction = { parts: [{ text: opts.systemInstruction }] };
+        }
+
+        let lastErr = null;
+        for (const model of candidates) {
+          const delays = [600, 1400];
+          for (let attempt = 0; attempt <= delays.length; attempt++) {
+            try {
+              const resp = await fetch(
+                `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(gemini)}`,
+                {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(payload)
+                }
+              );
+              const data = await readJsonSafe(resp);
+              if (!resp.ok) {
+                const msg = data?.error?.message || `Gemini HTTP ${resp.status}`;
+                if ((resp.status === 429 || resp.status >= 500) && attempt < delays.length) {
+                  await new Promise(r => setTimeout(r, delays[attempt]));
+                  continue;
+                }
+                throw new Error(msg);
+              }
+              const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+              if (!text) throw new Error('Empty response from Gemini');
+              return text;
+            } catch (err) {
+              lastErr = err;
+              if (attempt < delays.length && /429|503|network|fetch/i.test(err.message)) {
+                await new Promise(r => setTimeout(r, delays[attempt]));
+                continue;
+              }
+              break;
+            }
+          }
+        }
+        throw lastErr || new Error('Gemini request failed');
+      }
+
+      function generateTastingProfile(w) {
+        const style = String(w.Style || '').toLowerCase();
+        const region = w.Region || w.Country || 'classic terroir';
+        const status = computeWindowStatus(w);
+        if (style.includes('spark')) {
+          return `${w.Producer} ${w.Type || ''} shows fine persistent mousse, citrus zest, brioche, and chalky tension. Ready to enjoy chilled.`;
+        }
+        if (style.includes('white')) {
+          return `From ${region}, this ${w.Varietal || 'white'} balances bright acidity, stone/citrus fruit, and mineral length. Currently ${status.toLowerCase()}.`;
+        }
+        return `Classic ${region} ${w.Varietal || 'red'} with dark berry core, savoury spice, and fine-grained tannins. Status: ${status}.`;
+      }
+
+      async function generateAiTastingNote(w) {
+        const el = $('aiTastingText');
+        const btn = $('aiTastingBtn');
+        if (!getConfig().gemini) {
+          const note = generateTastingProfile(w);
+          state.aiNotesCache[w.ID] = note;
+          if (el) el.textContent = note;
+          showToast('Add a Gemini key in Settings for live notes');
+          return;
+        }
+        if (btn) btn.disabled = true;
+        if (el) el.textContent = 'Generating tasting note...';
+        try {
+          const prompt = `Write a concise 2-3 sentence sommelier tasting note and serving/decanting tip for: ${w.Vintage || 'NV'} ${w.Producer} ${w.Type || ''} (${w.Varietal || ''}, ${w.Region || ''}). Current window status: ${computeWindowStatus(w)}.`;
+          const note = await callGemini(prompt, null, { temperature: 0.5 });
+          state.aiNotesCache[w.ID] = note;
+          if (el) el.textContent = note;
+        } catch (err) {
+          if (el) el.textContent = generateTastingProfile(w);
+          showToast(`AI note error: ${err.message}`);
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      function buildCellarContextSummary(focusWine = null) {
+        const lines = state.active.slice(0, 80).map(w => {
+          const st = computeWindowStatus(w);
+          const locs = [num(w.Home) ? `H:${w.Home}` : '', num(w.WineArk) ? `W:${w.WineArk}` : '', num(w.Canberra) ? `C:${w.Canberra}` : ''].filter(Boolean).join('/');
+          return `${w.ID} | ${w.Vintage || 'NV'} ${w.Producer} ${w.Type || w.Varietal} | ${w.Region || ''} | $${num(w.Value)} | ${st} (${w.From || ''}-${w.To || ''}, prime ${w['Prime From'] || ''}-${w['Prime To'] || ''}) | ${locs} | pair: ${w['Food Pairing'] || ''}`;
+        }).join('\n');
+
+        let focusBlock = '';
+        if (focusWine) {
+          const sameProducer = state.active.filter(o =>
+            String(o.ID) !== String(focusWine.ID) &&
+            String(o.Producer || '').toLowerCase() === String(focusWine.Producer || '').toLowerCase()
+          );
+          focusBlock = `\nFocused bottle: ${JSON.stringify(focusWine)}\nOther active vintages from same producer: ${JSON.stringify(sameProducer)}\n`;
+        }
+        return `Current year: ${CURRENT_YEAR}. User location: Randwick NSW, Australia (AUD).\n${focusBlock}Active cellar summary (${state.active.length} lots):\n${lines}`;
+      }
+
+      function renderAiChat() {
+        const box = $('aiChatMessages');
+        const focusWine = state.aiFocusWineId ? state.active.find(w => String(w.ID) === String(state.aiFocusWineId)) : null;
+        $('aiChatContextLabel').textContent = focusWine
+          ? `Focused on ${focusWine.Vintage || 'NV'} ${focusWine.Producer} ${focusWine.Type || ''}`
+          : `Knows your ${state.active.length} active lots, windows & pairings`;
+
+        if (!state.aiChatHistory.length) {
+          box.innerHTML = `
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 leading-relaxed">
+              Ask me anything about your cellar—tasting notes, vintage comparisons, food pairings, or whether to open a bottle now or hold.
+              ${!getConfig().gemini ? '<div class="mt-2 text-[11px] text-amber-600 dark:text-amber-400">Tip: Add your Gemini API key in Settings for live AI responses.</div>' : ''}
+            </div>
+          `;
+          return;
+        }
+
+        box.innerHTML = state.aiChatHistory.map(m => {
+          const isUser = m.role === 'user';
+          return `
+            <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
+              <div class="max-w-[88%] px-3 py-2 rounded-2xl whitespace-pre-wrap leading-relaxed ${isUser ? 'bg-burgundy-600 text-white rounded-br-sm' : 'bg-slate-100 dark:bg-[#0d1016] text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800 rounded-bl-sm'}">${esc(m.text)}</div>
+            </div>
+          `;
+        }).join('');
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function openAiChat(wineId = null) {
+        state.aiFocusWineId = wineId;
+        renderAiChat();
+        $('aiChatModal').classList.remove('hidden');
+        $('aiChatInput').focus();
+      }
+
+      async function sendAiChatMessage(text) {
+        const prompt = String(text || '').trim();
+        if (!prompt) return;
+        state.aiChatHistory.push({ role: 'user', text: prompt });
+        renderAiChat();
+
+        const focusWine = state.aiFocusWineId ? state.active.find(w => String(w.ID) === String(state.aiFocusWineId)) : null;
+        if (!getConfig().gemini) {
+          const fallback = focusWine
+            ? `${generateTastingProfile(focusWine)} Add your Gemini API key in Settings for full conversational answers.`
+            : `I see ${state.active.length} active lots in your cellar. Add your Gemini API key in Settings for live AI responses.`;
+          state.aiChatHistory.push({ role: 'model', text: fallback });
+          renderAiChat();
+          return;
+        }
+
+        const sendBtn = $('aiChatSendBtn');
+        sendBtn.disabled = true;
+        sendBtn.textContent = '…';
+        try {
+          const systemInstruction = `You are DOC Cellar AI, a sharp, friendly Australian sommelier embedded inside the user's cellar app. Ground answers in the user's actual cellar inventory when relevant. Be concise and helpful.\n\n${buildCellarContextSummary(focusWine)}`;
+          const contents = state.aiChatHistory.slice(-10).map(m => ({
+            role: m.role === 'user' ? 'user' : 'model',
+            parts: [{ text: m.text }]
+          }));
+          const reply = await callGemini(prompt, null, { contents, systemInstruction, temperature: 0.45 });
+          state.aiChatHistory.push({ role: 'model', text: reply });
+        } catch (err) {
+          state.aiChatHistory.push({ role: 'model', text: `Couldn't reach Gemini: ${err.message}` });
+        } finally {
+          sendBtn.disabled = false;
+          sendBtn.textContent = 'Send';
+          renderAiChat();
+        }
+      }
+
+      function applyAutoFillFields(data, overwrite = false) {
+        const map = {
+          fVarietal: data.Varietal,
+          fStyle: data.Style,
+          fRegion: data.Region,
+          fState: data.State,
+          fCountry: data.Country,
+          fSize: data.Size,
+          fValue: data.Value,
+          fFrom: data.From,
+          fTo: data.To,
+          fPrimeFrom: data['Prime From'],
+          fPrimeTo: data['Prime To'],
+          fWindowStatus: data['Window Status'],
+          fPairing: data['Food Pairing']
+        };
+        Object.entries(map).forEach(([id, val]) => {
+          const el = $(id);
+          if (!el || val === undefined || val === null || val === '') return;
+          if (overwrite || !String(el.value || '').trim()) {
+            el.value = String(val);
+          }
+        });
+      }
+
+      function heuristicEnrichWine(vintage, producer, type) {
+        const combined = `${producer} ${type}`.toLowerCase();
+        if (/champagne|billecart|krug|dom perignon|brut|sparkling/.test(combined)) {
+          return { Style: 'Sparkling', Varietal: 'Pinot Noir Chardonnay Meunier', Region: 'Champagne', Country: 'France', Value: 110, 'Window Status': /^nv$/i.test(vintage) ? 'NV' : 'Prime', 'Food Pairing': 'Aperitif, Seafood' };
+        }
+        if (/riesling|grosset|clare/.test(combined)) {
+          const v = num(vintage) || 2022;
+          return { Style: 'White', Varietal: 'Riesling', Region: 'Clare Valley', State: 'SA', Country: 'Australia', Value: 85, From: v + 1, To: v + 14, 'Prime From': v + 4, 'Prime To': v + 11, 'Window Status': 'Drink Now', 'Food Pairing': 'Seafood, Poultry' };
+        }
+        const v = num(vintage) || 2019;
+        return { Style: 'Red', Varietal: 'Cabernet Shiraz', Region: 'Barossa Valley', State: 'SA', Country: 'Australia', Value: 95, From: v + 3, To: v + 18, 'Prime From': v + 6, 'Prime To': v + 14, 'Window Status': 'Prime', 'Food Pairing': 'Beef, Lamb, Hard Cheese' };
+      }
+
+      async function runAiAutoFill(overwrite = false) {
+        const vintage = $('fVintage').value.trim();
+        const producer = $('fProducer').value.trim();
+        const type = $('fType').value.trim();
+        const scanEl = $('scanStatus');
+        const btn = $('aiAutoFillBtn');
+
+        if (!producer && !type) {
+          if (overwrite) {
+            scanEl.classList.remove('hidden');
+            scanEl.textContent = 'Enter a Producer or Wine/Type first, then tap ✦ AI Auto-Fill.';
+            showToast('Enter Producer or Wine/Type first');
+          }
+          return;
+        }
+
+        scanEl.classList.remove('hidden');
+        scanEl.textContent = '✦ Auto-filling wine details...';
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = '<span>⏳ Auto-Filling...</span>';
+        }
+
+        const extractJson = (raw) => {
+          const stripped = String(raw || '').replace(/```json|```/gi, '').trim();
+          const start = stripped.indexOf('{');
+          const end = stripped.lastIndexOf('}');
+          if (start === -1 || end === -1 || end <= start) {
+            throw new Error('AI response did not contain JSON');
+          }
+          return JSON.parse(stripped.slice(start, end + 1));
+        };
+
+        try {
+          if (!getConfig().gemini) {
+            applyAutoFillFields(heuristicEnrichWine(vintage, producer, type), overwrite);
+            scanEl.textContent = 'Applied local cellar defaults (add Gemini key in Settings for live AI enrichment).';
+            showToast('Applied local defaults');
+            return;
+          }
+
+          const prompt = `Return ONLY valid JSON (no markdown, no extra text) for this wine: Vintage="${vintage || 'NV'}", Producer="${producer}", Type="${type}". Keys: Varietal, Style (Red|White|Sparkling|Rose|Dessert / Fortified), Region, State, Country, Size (default 750ml), Value (AUD number), From (year), To (year), Prime From (year), Prime To (year), Window Status (Prime|Drink Now|Cellar / Hold|NV|Past Window), Food Pairing.`;
+          const raw = await callGemini(prompt, null, { temperature: 0 });
+          const parsed = extractJson(raw);
+          applyAutoFillFields(parsed, overwrite);
+          scanEl.textContent = '✦ Populated details from Gemini AI.';
+          showToast('AI Auto-Fill complete');
+        } catch (err) {
+          applyAutoFillFields(heuristicEnrichWine(vintage, producer, type), overwrite);
+          scanEl.textContent = `Used fallback defaults (${err.message}).`;
+          showToast(`AI Auto-Fill fallback: ${err.message}`);
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<span>✦ AI Auto-Fill</span>';
+          }
+        }
+      }
+
+      async function handleLabelScan(file) {
+        if (!file) return;
+        const scanEl = $('scanStatus');
+        scanEl.classList.remove('hidden');
+        scanEl.textContent = '📷 Reading wine label...';
+        try {
+          if (window.Tesseract) {
+            const result = await Tesseract.recognize(file, 'eng');
+            const text = (result?.data?.text || '').trim();
+            const yearMatch = text.match(/\b(19|20)\d{2}\b/);
+            if (yearMatch && !$('fVintage').value) $('fVintage').value = yearMatch[0];
+            scanEl.textContent = text ? `Scanned text: "${text.replace(/\s+/g, ' ').slice(0, 120)}"` : 'Could not detect clear text on label.';
+            if ($('fProducer').value || $('fType').value) await runAiAutoFill(false);
+          } else {
+            scanEl.textContent = 'OCR library not loaded. Enter details manually and tap ✦ AI Auto-Fill.';
+          }
+        } catch (err) {
+          scanEl.textContent = `Label scan failed: ${err.message}`;
+        }
+      }
+
+      function adjustBottle(wineId, loc, delta) {
         if (isReadOnly()) {
           showToast('Read-Only mode: bottle counts cannot be changed');
           return;
         }
         const w = state.active.find(x => String(x.ID) === String(wineId));
         if (!w) return;
-        const prevVal = num(w[loc]);
-        const nextVal = Math.max(0, prevVal + delta);
+        const nextVal = Math.max(0, num(w[loc]) + delta);
         w[loc] = nextVal;
         saveCache();
         renderAll();
         openDetail(wineId);
         showToast(`${w.Producer} (${loc}): ${nextVal}`);
+      }
 
-        if (!state.isDemo && getConfig().url) {
-          try {
-            await apiPost({ action: 'adjust', id: w.ID, location: loc, delta });
-            await syncFromSheet();
-            openDetail(wineId);
-          } catch (err) {
-            w[loc] = prevVal;
-            saveCache();
-            renderAll();
-            openDetail(wineId);
-            showToast(`Sheet sync failed: ${err.message}`);
-          }
-        }
+      function switchTab(tab) {
+        state.currentTab = tab;
+        ['cellar', 'sommelier', 'add', 'analytics', 'archive'].forEach(t => {
+          const el = $(`tab-${t}`);
+          if (el) el.classList.toggle('hidden', t !== tab);
+        });
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.dataset.tab === tab;
+          btn.classList.toggle('bg-burgundy-600', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('text-slate-600', !active);
+          btn.classList.toggle('dark:text-slate-300', !active);
+        });
+        if (tab === 'cellar') renderCellar();
+        if (tab === 'sommelier') renderSommelier();
+        if (tab === 'analytics') renderAnalytics();
+        if (tab === 'archive') renderArchive();
       }
 
       function renderKpis() {
         const totalQty = state.active.reduce((s, w) => s + totalBottles(w), 0);
-        const totalVal = state.active.reduce((s, w) => s + totalBottles(w) * num(w.Value), 0);
-        const primeQty = state.active.filter(w => computeWindowStatus(w) === 'Prime').reduce((s, w) => s + totalBottles(w), 0);
-        const homeQty = state.active.reduce((s, w) => s + num(w.Home), 0);
+        const totalVal = state.active.reduce((s, w) => s + (totalBottles(w) * num(w.Value)), 0);
+        const primeCount = state.active.filter(w => computeWindowStatus(w) === 'Prime').reduce((s, w) => s + totalBottles(w), 0);
+        const homeCount = state.active.reduce((s, w) => s + num(w.Home), 0);
         $('kpiStrip').innerHTML = [
-          ['Total Bottles', totalQty, `${state.active.length} lots`],
-          ['Cellar Value', formatAud(totalVal), 'AUD est.'],
-          ['Prime Window', primeQty, 'bottles ready'],
-          ['At Home', homeQty, 'ready tonight']
-        ].map(([l, v, s]) => `<div class="p-3 rounded-2xl bg-white dark:bg-[#151a24] border border-slate-200/80 dark:border-slate-800/80"><div class="text-[10px] font-semibold uppercase text-slate-500">${l}</div><div class="text-lg sm:text-xl font-extrabold mt-0.5 text-burgundy-600 dark:text-gold-400">${v}</div><div class="text-[10px] text-slate-500">${s}</div></div>`).join('');
+          { label: 'Total Bottles', value: totalQty, sub: `${state.active.length} lots` },
+          { label: 'Cellar Value', value: formatAud(totalVal), sub: 'AUD est.' },
+          { label: 'Prime Window', value: primeCount, sub: 'bottles ready' },
+          { label: 'At Home', value: homeCount, sub: 'ready tonight' }
+        ].map(k => `
+          <div class="p-3 rounded-2xl bg-white dark:bg-[#151a24] border border-slate-200/80 dark:border-slate-800/80">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">${esc(k.label)}</div>
+            <div class="text-lg sm:text-xl font-extrabold mt-0.5 text-burgundy-600 dark:text-gold-400">${esc(k.value)}</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">${esc(k.sub)}</div>
+          </div>
+        `).join('');
       }
 
       function renderCellar() {
-        const q = state.search.trim().toLowerCase();
-        const rows = state.active.filter(w => {
+        const q = String(state.search || '').trim().toLowerCase();
+        const cFrom = num(state.filters.cellarFrom);
+        const cTo = num(state.filters.cellarTo);
+        const pFrom = num(state.filters.primeFrom);
+        const pTo = num(state.filters.primeTo);
+
+        const matchesRange = (startVal, endVal, minReq, maxReq) => {
+          if (!minReq && !maxReq) return true;
+          const s = num(startVal);
+          const e = num(endVal);
+          if (!s && !e) return false;
+          if (minReq && (s || e) < minReq) return false;
+          if (maxReq && (e || s) > maxReq) return false;
+          return true;
+        };
+
+        const filtered = state.active.filter(w => {
+          const st = computeWindowStatus(w);
           if (state.filters.location !== 'All' && num(w[state.filters.location]) <= 0) return false;
-          if (state.filters.status !== 'All' && computeWindowStatus(w) !== state.filters.status) return false;
-          if (q && !`${w.Vintage} ${w.Producer} ${w.Type} ${w.Varietal} ${w.Region}`.toLowerCase().includes(q)) return false;
+          if (state.filters.status !== 'All' && st !== state.filters.status) return false;
+          if (state.filters.pairing !== 'All' && !String(w['Food Pairing'] || '').toLowerCase().includes(state.filters.pairing.toLowerCase())) return false;
+          if (!matchesRange(w.From, w.To, cFrom, cTo)) return false;
+          if (!matchesRange(w['Prime From'], w['Prime To'], pFrom, pTo)) return false;
+          if (q) {
+            const hay = `${w.Vintage} ${w.Producer} ${w.Type} ${w.Varietal} ${w.Style} ${w.Region} ${w.State} ${w.Country} ${w['Food Pairing']} ${st}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
           return true;
         });
-        $('resultCount').textContent = `${rows.length} of ${state.active.length} lots`;
-        $('cellarList').innerHTML = rows.map(w => {
+
+        $('resultCount').textContent = `${filtered.length} of ${state.active.length} lots`;
+        const box = $('cellarList');
+        if (!filtered.length) {
+          box.innerHTML = `<div class="p-8 text-center rounded-2xl bg-white dark:bg-[#151a24] border border-slate-200 dark:border-slate-800 text-xs text-slate-500">No bottles match your filters.</div>`;
+          return;
+        }
+
+        box.innerHTML = filtered.map(w => {
           const st = computeWindowStatus(w);
-          return `<button type="button" data-open-id="${esc(w.ID)}" class="w-full text-left px-4 py-3 rounded-2xl bg-white dark:bg-[#151a24] border border-slate-200/80 dark:border-slate-800/80 hover:border-gold-400/60 flex items-center justify-between gap-2">
-            <div class="min-w-0"><div class="text-sm font-extrabold truncate"><span class="text-burgundy-600 dark:text-gold-400 mr-1.5">${esc(w.Vintage || 'NV')}</span>${esc(w.Producer)} ${esc(w.Type || '')}</div><div class="text-[11px] text-slate-500 truncate">${esc(w.Region || '')} · Home ${num(w.Home)} · WineArk ${num(w.WineArk)} · Canberra ${num(w.Canberra)}</div></div>
-            <div class="flex items-center gap-2 shrink-0"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${statusBadgeClass(st)}">${esc(st)}</span><span class="px-2 py-0.5 rounded-lg text-xs font-extrabold bg-slate-100 dark:bg-slate-800">${totalBottles(w)}</span></div>
-          </button>`;
+          const range = formatWindowRange(w, st);
+          const qty = totalBottles(w);
+          const locs = [
+            num(w.Home) ? `Home ${w.Home}` : '',
+            num(w.WineArk) ? `WineArk ${w.WineArk}` : '',
+            num(w.Canberra) ? `Canberra ${w.Canberra}` : ''
+          ].filter(Boolean).join(' · ');
+          const pairings = String(w['Food Pairing'] || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 3);
+
+          return `
+            <button type="button" data-open-id="${esc(w.ID)}" class="w-full text-left px-3 py-2 sm:px-4 sm:py-3.5 rounded-xl sm:rounded-2xl bg-white dark:bg-[#151a24] border border-slate-200/80 dark:border-slate-800/80 hover:border-gold-400/60 transition flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1 space-y-0.5 sm:space-y-1">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="text-[11px] sm:text-xs font-bold text-burgundy-600 dark:text-gold-400 shrink-0">${esc(w.Vintage || 'NV')}</span>
+                  <span class="text-xs sm:text-sm font-extrabold truncate">${esc(w.Producer)} ${esc(w.Type || '')}</span>
+                  ${w.Varietal ? `<span class="hidden sm:inline text-[11px] text-slate-500 dark:text-slate-400 truncate">${esc(w.Varietal)}</span>` : ''}
+                </div>
+                <div class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 truncate leading-tight">
+                  ${esc([w.Region, w.State, w.Country].filter(Boolean).join(', '))}${locs ? ` · ${esc(locs)}` : ''}
+                </div>
+                ${pairings.length ? `
+                  <div class="flex flex-wrap gap-1 pt-0.5">
+                    ${pairings.slice(0, 2).map(p => `<span class="px-1.5 py-0 rounded text-[9px] sm:text-[10px] font-medium bg-gold-400/15 text-gold-500 dark:text-gold-400 border border-gold-400/30 leading-4">${esc(p)}</span>`).join('')}
+                    ${pairings[2] ? `<span class="hidden sm:inline-flex px-1.5 py-0 rounded text-[10px] font-medium bg-gold-400/15 text-gold-500 dark:text-gold-400 border border-gold-400/30 leading-4">${esc(pairings[2])}</span>` : ''}
+                  </div>
+                ` : ''}
+              </div>
+              <div class="flex flex-col sm:flex-row items-end sm:items-center gap-1 sm:gap-2 shrink-0">
+                <div class="flex items-center gap-1">
+                  <span class="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-semibold border leading-tight ${statusBadgeClass(st)}">${esc(st)}</span>
+                  ${range ? `<span class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 leading-tight">${esc(range)}</span>` : ''}
+                </div>
+                <div class="flex items-center gap-1">
+                  ${range ? `<span class="sm:hidden text-[9px] font-semibold text-slate-500 dark:text-slate-400">${esc(range)}</span>` : ''}
+                  <span class="px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg text-[11px] sm:text-xs font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 leading-tight">${qty}</span>
+                </div>
+              </div>
+            </button>
+          `;
         }).join('');
       }
 
+      function getSommelierCandidates() {
+        return state.active.filter(w => {
+          const st = computeWindowStatus(w);
+          if (state.somm.location !== 'Any' && num(w[state.somm.location]) <= 0) return false;
+          if (state.somm.style !== 'Any' && String(w.Style || '') !== state.somm.style) return false;
+          if (state.somm.food !== 'Any' && !String(w['Food Pairing'] || '').toLowerCase().includes(state.somm.food.toLowerCase())) return false;
+          if (state.somm.window === 'Prime' && st !== 'Prime') return false;
+          if (state.somm.window === 'Drink Now' && !['Prime', 'Drink Now'].includes(st)) return false;
+          return true;
+        });
+      }
+
+      async function generateSommelierRecommendation() {
+        const card = $('sommAiCard');
+        const body = $('sommAiBody');
+        const meta = $('sommAiMeta');
+        const btn = $('sommRecommendBtn');
+        const candidates = getSommelierCandidates();
+        const pool = candidates.length ? candidates : state.active;
+
+        card.classList.remove('hidden');
+        if (!pool.length) {
+          meta.textContent = '';
+          body.textContent = 'Add some bottles to your cellar first so I can recommend one.';
+          return;
+        }
+
+        const prefs = `Food: ${state.somm.food}, Location: ${state.somm.location}, Occasion: ${state.somm.occasion}, Style: ${state.somm.style}, Window: ${state.somm.window}`;
+        meta.textContent = candidates.length ? `From ${candidates.length} matching lots` : 'Widened to full cellar';
+
+        if (!getConfig().gemini) {
+          const top = pool[0];
+          const st = computeWindowStatus(top);
+          body.textContent = `Top pick: ${top.Vintage || 'NV'} ${top.Producer} ${top.Type || ''} (${st}). ${generateTastingProfile(top)}\n\nAdd your Gemini API key in Settings for personalised AI pairing & occasion recommendations.`;
+          showToast('Add a Gemini key in Settings for live AI picks');
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = '⏳ Thinking...';
+        body.textContent = 'Reviewing your cellar, drinking windows, and occasion...';
+
+        try {
+          const listText = pool.slice(0, 40).map(w => {
+            const st = computeWindowStatus(w);
+            const range = formatWindowRange(w, st);
+            const locs = [num(w.Home) ? `Home:${w.Home}` : '', num(w.WineArk) ? `WineArk:${w.WineArk}` : '', num(w.Canberra) ? `Canberra:${w.Canberra}` : ''].filter(Boolean).join(', ');
+            return `- ${w.Vintage || 'NV'} ${w.Producer} ${w.Type || ''} (${w.Varietal || w.Style}, ${w.Region || ''}) | $${num(w.Value)} | ${st}${range ? ' ' + range : ''} | ${locs} | Pairings: ${w['Food Pairing'] || 'n/a'}`;
+          }).join('\n');
+
+          const prompt = `You are a sharp, warm Australian sommelier for DOC Cellar. Based on these preferences:\n${prefs}\n\nAnd these available bottles in the user's cellar:\n${listText}\n\nPick ONE standout recommendation and ONE backup option. Explain concisely why the top pick suits the food, occasion, and drinking window, and include a serving temperature / decanting tip.`;
+          const reply = await callGemini(prompt, null, { temperature: 0.4 });
+          body.textContent = reply;
+        } catch (err) {
+          body.textContent = `Couldn't generate AI recommendation: ${err.message}`;
+          showToast(`Sommelier AI error: ${err.message}`);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '✦ Get AI Pick';
+        }
+      }
+
+      function renderSommelier() {
+        const list = getSommelierCandidates();
+        const box = $('sommelierList');
+        if (!list.length) {
+          box.innerHTML = `<div class="md:col-span-2 p-8 text-center rounded-2xl bg-white dark:bg-[#151a24] border border-slate-200 dark:border-slate-800 text-xs text-slate-500">No exact matches. Try widening Location or Food filters.</div>`;
+          return;
+        }
+        box.innerHTML = list.map(w => {
+          const st = computeWindowStatus(w);
+          return `
+            <button type="button" data-open-id="${esc(w.ID)}" class="text-left p-4 rounded-2xl bg-white dark:bg-[#151a24] border border-slate-200/80 dark:border-slate-800/80 hover:border-gold-400/60 transition space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-burgundy-600 dark:text-gold-400">${esc(w.Vintage || 'NV')} · ${esc(w.Style || '')}</div>
+                  <div class="text-sm font-extrabold">${esc(w.Producer)} ${esc(w.Type || '')}</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${statusBadgeClass(st)}">${esc(st)}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderBreakdownCard(title, entries, total) {
+        const rows = entries.length
+          ? entries.map(([label, count]) => {
+              const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+              return `
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-medium truncate">${esc(label || 'Unspecified')}</span>
+                    <span class="text-slate-500 dark:text-slate-400 shrink-0">${count} (${pct}%)</span>
+                  </div>
+                  <div class="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div class="h-full rounded-full bg-burgundy-600 dark:bg-gold-400" style="width:${pct}%"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : `<p class="text-xs text-slate-500">No data available.</p>`;
+
+        return `
+          <div class="p-4 rounded-2xl bg-white dark:bg-[#151a24] border border-slate-200/80 dark:border-slate-800/80 space-y-3">
+            <h3 class="text-sm font-bold">${esc(title)}</h3>
+            <div class="space-y-2.5">${rows}</div>
+          </div>
+        `;
+      }
+
+      function renderAnalytics() {
+        const grid = $('analyticsGrid');
+        if (!grid) return;
+
+        const styleCounts = {};
+        const locCounts = { Home: 0, WineArk: 0, Canberra: 0 };
+        const statusCounts = {};
+        const valueByStyle = {};
+        let totalBottlesCount = 0;
+        let totalValue = 0;
+
+        state.active.forEach(w => {
+          const qty = totalBottles(w);
+          const val = qty * num(w.Value);
+          const style = String(w.Style || 'Other').trim() || 'Other';
+          const status = computeWindowStatus(w);
+
+          totalBottlesCount += qty;
+          totalValue += val;
+          styleCounts[style] = (styleCounts[style] || 0) + qty;
+          valueByStyle[style] = (valueByStyle[style] || 0) + val;
+          statusCounts[status] = (statusCounts[status] || 0) + qty;
+
+          locCounts.Home += num(w.Home);
+          locCounts.WineArk += num(w.WineArk);
+          locCounts.Canberra += num(w.Canberra);
+        });
+
+        const sortEntries = (obj) => Object.entries(obj).sort((a, b) => b[1] - a[1]);
+        const valueEntries = sortEntries(valueByStyle).map(([k, v]) => [k, `${formatAud(v)} AUD`]);
+
+        grid.innerHTML = [
+          renderBreakdownCard('Bottles by Style', sortEntries(styleCounts), totalBottlesCount),
+          renderBreakdownCard('Bottles by Location', sortEntries(locCounts), totalBottlesCount),
+          renderBreakdownCard('Drinking Windows', sortEntries(statusCounts), totalBottlesCount),
+          `
+            <div class="p-4 rounded-2xl bg-white dark:bg-[#151a24] border border-slate-200/80 dark:border-slate-800/80 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold">Estimated Value by Style</h3>
+                <span class="text-xs font-extrabold text-burgundy-600 dark:text-gold-400">${formatAud(totalValue)} AUD</span>
+              </div>
+              <div class="space-y-2 text-xs">
+                ${valueEntries.length
+                  ? valueEntries.map(([label, formatted]) => `
+                      <div class="flex items-center justify-between py-1.5 border-b border-slate-100 dark:border-slate-800/80 last:border-0">
+                        <span class="font-medium">${esc(label)}</span>
+                        <span class="font-bold text-slate-700 dark:text-slate-200">${esc(formatted)}</span>
+                      </div>
+                    `).join('')
+                  : '<p class="text-slate-500">No valuation data yet.</p>'}
+              </div>
+            </div>
+          `
+        ].join('');
+      }
+
+      function renderArchive() {
+        const list = $('archiveList');
+        const countEl = $('archiveCount');
+        if (!list) return;
+
+        const lots = Array.isArray(state.archive) ? state.archive : [];
+        if (countEl) countEl.textContent = `${lots.length} ${lots.length === 1 ? 'lot' : 'lots'}`;
+
+        if (!lots.length) {
+          list.innerHTML = `<div class="p-8 text-center rounded-2xl bg-white dark:bg-[#151a24] border border-slate-200 dark:border-slate-800 text-xs text-slate-500">No consumed bottles in archive yet.</div>`;
+          return;
+        }
+
+        list.innerHTML = lots.map(w => `
+          <div class="p-3.5 rounded-2xl bg-white dark:bg-[#151a24] border border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-bold text-burgundy-600 dark:text-gold-400">${esc(w.Vintage || 'NV')}</span>
+                <span class="text-sm font-extrabold truncate">${esc(w.Producer)} ${esc(w.Type || '')}</span>
+                ${w.Varietal ? `<span class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${esc(w.Varietal)}</span>` : ''}
+              </div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                ${esc([w.Region, w.State, w.Country].filter(Boolean).join(', '))}${w.ConsumedDate ? ` · Consumed ${esc(w.ConsumedDate)}` : ''}
+              </div>
+            </div>
+            <div class="text-xs font-bold text-slate-600 dark:text-slate-300 shrink-0">
+              ${num(w.Value) ? `${formatAud(w.Value)} AUD` : 'Archived'}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function toTitleCase(str) {
+        return String(str || '')
+          .trim()
+          .replace(/\b\w+/g, (word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase());
+      }
+
+      function syncPairingOptions() {
+        const baseOptions = [
+          { value: 'Beef', label: 'Beef' },
+          { value: 'Lamb', label: 'Lamb' },
+          { value: 'Pork', label: 'Pork' },
+          { value: 'Duck', label: 'Duck' },
+          { value: 'Game', label: 'Game / Venison' },
+          { value: 'Poultry', label: 'Poultry' },
+          { value: 'Seafood', label: 'Seafood' },
+          { value: 'Shellfish', label: 'Shellfish' },
+          { value: 'Pasta', label: 'Pasta' },
+          { value: 'Spicy', label: 'Spicy / Asian' },
+          { value: 'Vegetarian', label: 'Vegetarian' },
+          { value: 'Cheese', label: 'Cheese' },
+          { value: 'Aperitif', label: 'Aperitif' },
+          { value: 'Dessert', label: 'Dessert' }
+        ];
+
+        const known = new Set(baseOptions.map(o => o.value.toLowerCase()));
+        const extras = [];
+        state.active.forEach(w => {
+          String(w['Food Pairing'] || '')
+            .split(',')
+            .map(s => s.trim())
+            .filter(Boolean)
+            .forEach(p => {
+              const key = p.toLowerCase();
+              if (!known.has(key) && !extras.some(e => e.toLowerCase() === key)) {
+                extras.push(toTitleCase(p));
+              }
+            });
+        });
+
+        const allOptions = [
+          ...baseOptions,
+          ...extras.map(p => ({ value: p, label: p }))
+        ];
+
+        const filterSel = $('filterPairing');
+        if (filterSel) {
+          const prev = state.filters.pairing || 'All';
+          filterSel.innerHTML = `<option value="All">All Pairings</option>` + allOptions
+            .map(o => `<option value="${esc(o.value)}">${esc(o.label)}</option>`)
+            .join('');
+          filterSel.value = Array.from(filterSel.options).some(opt => opt.value === prev) ? prev : 'All';
+          state.filters.pairing = filterSel.value;
+        }
+
+        const sommSel = $('sommFood');
+        if (sommSel) {
+          const prev = state.somm.food || 'Any';
+          sommSel.innerHTML = `<option value="Any">Food: Any</option>` + allOptions
+            .map(o => `<option value="${esc(o.value)}">${esc(o.value === 'Beef' ? 'Beef / Steak' : toTitleCase(o.label))}</option>`)
+            .join('');
+          sommSel.value = Array.from(sommSel.options).some(opt => opt.value === prev) ? prev : 'Any';
+          state.somm.food = sommSel.value;
+        }
+      }
+
       function renderAll() {
-        document.querySelectorAll('[data-tab="add"]').forEach(el => el.classList.toggle('hidden', isReadOnly()));
+        syncPairingOptions();
         renderKpis();
         renderCellar();
+        renderSommelier();
+        renderAnalytics();
+        renderArchive();
+        applyReadOnlyUi();
       }
 
       function openDetail(wineId) {
         const w = state.active.find(x => String(x.ID) === String(wineId));
         if (!w) return;
+        const st = computeWindowStatus(w);
+        const range = formatWindowRange(w, st);
+        const isNv = st === 'NV' || /^nv$/i.test(String(w.Vintage || '').trim());
+        const cellFrom = num(w.From);
+        const cellTo = num(w.To);
+        const primeFrom = num(w['Prime From']);
+        const primeTo = num(w['Prime To']);
+        const cellarWindowText = isNv
+          ? 'Non-Vintage (NV)'
+          : (cellFrom && cellTo ? `${cellFrom}–${cellTo}` : cellFrom ? `${cellFrom}+` : cellTo ? `to ${cellTo}` : '—');
+        const primeWindowText = isNv
+          ? 'N/A'
+          : (primeFrom && primeTo ? `${primeFrom}–${primeTo}` : primeFrom ? `${primeFrom}+` : primeTo ? `to ${primeTo}` : '—');
         const ro = isReadOnly();
-        $('detailContent').innerHTML = `<div class="p-5 space-y-4">
-          <div class="flex items-start justify-between"><div><div class="text-xs font-bold text-gold-500">${esc(w.Vintage || 'NV')}</div><h2 class="text-lg font-extrabold">${esc(w.Producer)} ${esc(w.Type || '')}</h2></div><button id="closeDetailBtn" type="button" class="p-1.5 rounded-lg text-slate-500">✕</button></div>
-          <div class="grid grid-cols-3 gap-2 text-center text-xs">${['Home', 'WineArk', 'Canberra'].map(loc => `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-800"><div class="text-[10px] text-slate-500">${loc}</div><div class="text-base font-extrabold my-0.5">${num(w[loc])}</div>${ro ? '' : `<div class="flex justify-center gap-1.5"><button type="button" data-adj-id="${esc(w.ID)}" data-adj-loc="${loc}" data-adj-delta="-1" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-bold">−</button><button type="button" data-adj-id="${esc(w.ID)}" data-adj-loc="${loc}" data-adj-delta="1" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-bold">+</button></div>`}</div>`).join('')}</div>
-        </div>`;
+        $('detailContent').innerHTML = `
+          <div class="p-5 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold text-gold-500">${esc(w.Vintage || 'NV')} · ${esc(w.Region || w.Country || '')}</div>
+                <h2 class="text-lg font-extrabold">${esc(w.Producer)}</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">${esc(w.Type || '')} ${w.Varietal ? `· ${esc(w.Varietal)}` : ''}</p>
+              </div>
+              <button id="closeDetailBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap text-xs">
+              <span class="px-2.5 py-1 rounded-full border font-semibold ${statusBadgeClass(st)}">${esc(st)}</span>
+              ${range ? `<span class="font-semibold text-slate-600 dark:text-slate-300">${esc(range)}</span>` : ''}
+              ${num(w.Value) ? `<span class="ml-auto font-bold">${formatAud(w.Value)} AUD</span>` : ''}
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-800">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Cellar Window</div>
+                <div class="text-sm font-extrabold mt-0.5 text-slate-800 dark:text-slate-100">${esc(cellarWindowText)}</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-800">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-gold-500 dark:text-gold-400">Prime Window</div>
+                <div class="text-sm font-extrabold mt-0.5 text-burgundy-600 dark:text-gold-400">${esc(primeWindowText)}</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              ${['Home', 'WineArk', 'Canberra'].map(loc => `
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-800">
+                  <div class="text-[10px] text-slate-500">${loc}</div>
+                  <div class="text-base font-extrabold my-0.5">${num(w[loc])}</div>
+                  ${ro ? '' : `
+                  <div class="flex justify-center gap-1.5">
+                    <button type="button" data-adj-id="${esc(w.ID)}" data-adj-loc="${loc}" data-adj-delta="-1" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-bold">−</button>
+                    <button type="button" data-adj-id="${esc(w.ID)}" data-adj-loc="${loc}" data-adj-delta="1" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-bold">+</button>
+                  </div>`}
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-800 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Tasting Notes &amp; AI</div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="askAiBottleBtn" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-gold-400 border border-amber-500/30 transition">Ask AI</button>
+                  <button type="button" id="aiTastingBtn" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-burgundy-600/15 hover:bg-burgundy-600/25 text-burgundy-700 dark:text-gold-400 border border-burgundy-500/30 transition">✦ AI Tasting Note</button>
+                </div>
+              </div>
+              <p id="aiTastingText" class="text-xs leading-relaxed text-slate-700 dark:text-slate-300">${esc(state.aiNotesCache[w.ID] || generateTastingProfile(w))}</p>
+            </div>
+          </div>
+        `;
+
         $('detailModal').classList.remove('hidden');
         $('closeDetailBtn').addEventListener('click', () => $('detailModal').classList.add('hidden'));
-        $('detailContent').querySelectorAll('[data-adj-id]').forEach(btn => btn.addEventListener('click', () => adjustBottle(btn.dataset.adjId, btn.dataset.adjLoc, Number(btn.dataset.adjDelta))));
+        $('aiTastingBtn').addEventListener('click', () => generateAiTastingNote(w));
+        $('askAiBottleBtn').addEventListener('click', () => {
+          $('detailModal').classList.add('hidden');
+          openAiChat(w.ID);
+        });
+        $('detailContent').querySelectorAll('[data-adj-id]').forEach(btn => {
+          btn.addEventListener('click', () => adjustBottle(btn.dataset.adjId, btn.dataset.adjLoc, Number(btn.dataset.adjDelta)));
+        });
       }
 
-      function switchTab(tab) {
-        state.currentTab = tab;
-        ['cellar', 'sommelier', 'add', 'analytics', 'archive'].forEach(t => $(`tab-${t}`)?.classList.toggle('hidden', t !== tab));
-        document.querySelectorAll('.nav-btn').forEach(btn => {
-          const active = btn.dataset.tab === tab;
-          btn.classList.toggle('bg-burgundy-600', active);
-          btn.classList.toggle('text-white', active);
-        });
+      // ======================== EVENTS & INIT ========================
+      function applyTheme(mode) {
+        document.documentElement.classList.toggle('dark', mode === 'dark');
+        localStorage.setItem(STORAGE_KEYS.theme, mode);
       }
 
       function bindEvents() {
         document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
-        $('refreshBtn').addEventListener('click', syncFromSheet);
-        $('themeBtn').addEventListener('click', () => {
-          const next = !document.documentElement.classList.contains('dark');
-          document.documentElement.classList.toggle('dark', next);
-          localStorage.setItem(STORAGE_KEYS.theme, next ? 'dark' : 'light');
+        $('headerSommelierBtn').addEventListener('click', () => switchTab('sommelier'));
+        $('sommRecommendBtn').addEventListener('click', generateSommelierRecommendation);
+        $('sommAskAiBtn').addEventListener('click', () => openAiChat(null));
+        $('headerAiBtn').addEventListener('click', () => openAiChat(null));
+        $('closeAiChatBtn').addEventListener('click', () => $('aiChatModal').classList.add('hidden'));
+        $('aiClearChatBtn').addEventListener('click', () => { state.aiChatHistory = []; renderAiChat(); });
+        $('aiChatForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = $('aiChatInput').value;
+          $('aiChatInput').value = '';
+          sendAiChatMessage(val);
         });
+        document.querySelectorAll('[data-ai-prompt]').forEach(btn => btn.addEventListener('click', () => sendAiChatMessage(btn.dataset.aiPrompt)));
+
+        $('refreshBtn').addEventListener('click', syncFromSheet);
+        $('themeBtn').addEventListener('click', () => applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark'));
+
         $('settingsBtn').addEventListener('click', () => {
           const cfg = getConfig();
-          $('cfgUrl').value = cfg.url; $('cfgToken').value = cfg.token; $('cfgGemini').value = cfg.gemini; $('cfgGeminiModel').value = cfg.geminiModel; $('cfgReadonly').checked = cfg.readonly;
+          $('cfgUrl').value = cfg.url;
+          $('cfgToken').value = cfg.token;
+          $('cfgGemini').value = cfg.gemini;
+          $('cfgGeminiModel').value = cfg.geminiModel;
+          if ($('cfgReadonly')) $('cfgReadonly').checked = cfg.readonly;
+          if ($('shareLinkOutput')) $('shareLinkOutput').value = buildReadOnlyShareLink(cfg.url, cfg.token);
           $('settingsModal').classList.remove('hidden');
+        });
+        ['cfgUrl', 'cfgToken'].forEach(id => {
+          $(id).addEventListener('input', () => {
+            if ($('shareLinkOutput')) $('shareLinkOutput').value = buildReadOnlyShareLink();
+          });
+        });
+        $('copyShareLinkBtn').addEventListener('click', () => {
+          const link = buildReadOnlyShareLink();
+          if (!link) {
+            showToast('Enter your Apps Script URL first');
+            return;
+          }
+          if ($('shareLinkOutput')) $('shareLinkOutput').value = link;
+          try {
+            const temp = document.createElement('input');
+            temp.value = link;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('One-tap read-only link copied');
+          } catch {
+            showToast('Select and copy the link from the box');
+          }
         });
         $('closeSettingsBtn').addEventListener('click', () => $('settingsModal').classList.add('hidden'));
         $('saveSettingsBtn').addEventListener('click', async () => {
           localStorage.setItem(STORAGE_KEYS.url, $('cfgUrl').value.trim());
           localStorage.setItem(STORAGE_KEYS.token, $('cfgToken').value.trim());
           localStorage.setItem(STORAGE_KEYS.gemini, $('cfgGemini').value.trim());
-          localStorage.setItem(STORAGE_KEYS.geminiModel, $('cfgGeminiModel').value.trim() || 'gemini-3-flash-preview');
-          localStorage.setItem(STORAGE_KEYS.readonly, $('cfgReadonly').checked ? '1' : '0');
+          localStorage.setItem(STORAGE_KEYS.geminiModel, ($('cfgGeminiModel').value.trim() || 'gemini-3-flash-preview'));
+          if ($('cfgReadonly')) localStorage.setItem(STORAGE_KEYS.readonly, $('cfgReadonly').checked ? '1' : '0');
           $('settingsModal').classList.add('hidden');
+          showToast('Settings saved');
           await syncFromSheet();
         });
-        $('loadDemoBtn').addEventListener('click', () => { state.active = structuredClone(DEMO_ACTIVE); state.isDemo = true; $('demoBadge').classList.remove('hidden'); $('settingsModal').classList.add('hidden'); renderAll(); });
+        $('loadDemoBtn').addEventListener('click', () => {
+          $('settingsModal').classList.add('hidden');
+          loadDemoData();
+        });
+
         $('searchInput').addEventListener('input', (e) => { state.search = e.target.value; renderCellar(); });
         $('filterLocation').addEventListener('change', (e) => { state.filters.location = e.target.value; renderCellar(); });
         $('filterStatus').addEventListener('change', (e) => { state.filters.status = e.target.value; renderCellar(); });
-        document.addEventListener('click', (e) => { const btn = e.target.closest('[data-open-id]'); if (btn) openDetail(btn.dataset.openId); });
+        $('filterPairing').addEventListener('change', (e) => { state.filters.pairing = e.target.value; renderCellar(); });
+        $('filterCellarFrom').addEventListener('input', (e) => { state.filters.cellarFrom = e.target.value; renderCellar(); });
+        $('filterCellarTo').addEventListener('input', (e) => { state.filters.cellarTo = e.target.value; renderCellar(); });
+        $('filterPrimeFrom').addEventListener('input', (e) => { state.filters.primeFrom = e.target.value; renderCellar(); });
+        $('filterPrimeTo').addEventListener('input', (e) => { state.filters.primeTo = e.target.value; renderCellar(); });
+        $('clearFiltersBtn').addEventListener('click', () => {
+          state.search = '';
+          state.filters = {
+            location: 'All',
+            status: 'All',
+            pairing: 'All',
+            cellarFrom: '',
+            cellarTo: '',
+            primeFrom: '',
+            primeTo: ''
+          };
+          $('searchInput').value = '';
+          $('filterLocation').value = 'All';
+          $('filterStatus').value = 'All';
+          $('filterPairing').value = 'All';
+          $('filterCellarFrom').value = '';
+          $('filterCellarTo').value = '';
+          $('filterPrimeFrom').value = '';
+          $('filterPrimeTo').value = '';
+          renderCellar();
+        });
+
+        ['sommFood', 'sommLocation', 'sommOccasion', 'sommStyle', 'sommWindow'].forEach(id => {
+          $(id).addEventListener('change', () => {
+            state.somm.food = $('sommFood').value;
+            state.somm.location = $('sommLocation').value;
+            state.somm.occasion = $('sommOccasion').value;
+            state.somm.style = $('sommStyle').value;
+            state.somm.window = $('sommWindow').value;
+            renderSommelier();
+          });
+        });
+
+        document.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-open-id]');
+          if (btn) openDetail(btn.dataset.openId);
+        });
+
+        $('labelScanInput').addEventListener('change', (e) => handleLabelScan(e.target.files?.[0]));
+        $('aiAutoFillBtn').addEventListener('click', () => runAiAutoFill(true));
+        ['fVintage', 'fProducer', 'fType'].forEach(id => {
+          $(id).addEventListener('blur', () => runAiAutoFill(false));
+        });
+
         $('addWineForm').addEventListener('submit', async (e) => {
           e.preventDefault();
-          const wine = Object.fromEntries(new FormData(e.target).entries());
+          if (isReadOnly()) {
+            showToast('Read-Only mode: cannot add bottles');
+            return;
+          }
+          const fd = new FormData(e.target);
+          const wine = Object.fromEntries(fd.entries());
           wine.ID = `W-${Date.now().toString().slice(-5)}`;
-          state.active.unshift(wine); saveCache(); renderAll(); switchTab('cellar'); e.target.reset();
-          if (!state.isDemo && getConfig().url) { await apiPost({ action: 'add', wine }); await syncFromSheet(); }
+          state.active.unshift(wine);
+          saveCache();
+          renderAll();
+          switchTab('cellar');
+          showToast('Added bottle to cellar');
+          e.target.reset();
+
+          if (!state.isDemo && getConfig().url) {
+            try {
+              await apiPost({ action: 'add', wine });
+              await syncFromSheet();
+            } catch (err) {
+              showToast(`Saved locally; sheet sync failed: ${err.message}`);
+            }
+          }
+        });
+
+        [$('detailModal'), $('aiChatModal'), $('settingsModal')].forEach(modal => {
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.add('hidden');
+          });
         });
       }
 
       window.addEventListener('DOMContentLoaded', () => {
-        document.documentElement.classList.toggle('dark', (localStorage.getItem(STORAGE_KEYS.theme) || 'dark') === 'dark');
+        applyTheme(localStorage.getItem(STORAGE_KEYS.theme) || 'dark');
         bindEvents();
         switchTab('cellar');
         if (loadCache() && state.active.length) {
@@ -583,12 +1739,8 @@
           renderAll();
           if (getConfig().url && !state.isDemo) syncFromSheet();
         } else {
-          state.active = structuredClone(DEMO_ACTIVE); state.isDemo = true; $('demoBadge').classList.remove('hidden'); renderAll();
+          loadDemoData();
         }
-        // Keep other devices fresh automatically when tab is visible
-        setInterval(() => {
-          if (document.visibilityState === 'visible' && !state.isDemo && getConfig().url) syncFromSheet();
-        }, 30000);
       });
     })();
   </script>
