@@ -562,6 +562,10 @@
         return num(w.Home) + num(w.WineArk) + num(w.Canberra);
       }
 
+      function formatAud(v) {
+        return `$${Math.round(num(v)).toLocaleString('en-AU')}`;
+      }
+
       let toastTimer = null;
       function showToast(msg) {
         const el = $('toast');
@@ -1062,7 +1066,7 @@
         const homeCount = state.active.reduce((s, w) => s + num(w.Home), 0);
         $('kpiStrip').innerHTML = [
           { label: 'Total Bottles', value: totalQty, sub: `${state.active.length} lots` },
-          { label: 'Cellar Value', value: `$${totalVal.toLocaleString()}`, sub: 'AUD est.' },
+          { label: 'Cellar Value', value: formatAud(totalVal), sub: 'AUD est.' },
           { label: 'Prime Window', value: primeCount, sub: 'bottles ready' },
           { label: 'At Home', value: homeCount, sub: 'ready tonight' }
         ].map(k => `
@@ -1306,7 +1310,7 @@
         });
 
         const sortEntries = (obj) => Object.entries(obj).sort((a, b) => b[1] - a[1]);
-        const valueEntries = sortEntries(valueByStyle).map(([k, v]) => [k, `$${Math.round(v).toLocaleString()}`]);
+        const valueEntries = sortEntries(valueByStyle).map(([k, v]) => [k, `${formatAud(v)} AUD`]);
 
         grid.innerHTML = [
           renderBreakdownCard('Bottles by Style', sortEntries(styleCounts), totalBottlesCount),
@@ -1316,7 +1320,7 @@
             <div class="p-4 rounded-2xl bg-white dark:bg-[#151a24] border border-slate-200/80 dark:border-slate-800/80 space-y-3">
               <div class="flex items-center justify-between">
                 <h3 class="text-sm font-bold">Estimated Value by Style</h3>
-                <span class="text-xs font-extrabold text-burgundy-600 dark:text-gold-400">$${Math.round(totalValue).toLocaleString()} AUD</span>
+                <span class="text-xs font-extrabold text-burgundy-600 dark:text-gold-400">${formatAud(totalValue)} AUD</span>
               </div>
               <div class="space-y-2 text-xs">
                 ${valueEntries.length
@@ -1359,7 +1363,7 @@
               </div>
             </div>
             <div class="text-xs font-bold text-slate-600 dark:text-slate-300 shrink-0">
-              ${num(w.Value) ? `$${num(w.Value)} AUD` : 'Archived'}
+              ${num(w.Value) ? `${formatAud(w.Value)} AUD` : 'Archived'}
             </div>
           </div>
         `).join('');
@@ -1466,7 +1470,7 @@
             <div class="flex items-center gap-2 flex-wrap text-xs">
               <span class="px-2.5 py-1 rounded-full border font-semibold ${statusBadgeClass(st)}">${esc(st)}</span>
               ${range ? `<span class="font-semibold text-slate-600 dark:text-slate-300">${esc(range)}</span>` : ''}
-              ${num(w.Value) ? `<span class="ml-auto font-bold">$${num(w.Value)} AUD</span>` : ''}
+              ${num(w.Value) ? `<span class="ml-auto font-bold">${formatAud(w.Value)} AUD</span>` : ''}
             </div>
 
             <div class="grid grid-cols-2 gap-2 text-xs">
