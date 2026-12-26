@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DOC Cellar</title>
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="apple-touch-icon.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -50,20 +52,8 @@
       <div class="max-w-6xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <!-- Art Deco Prestige Logo Emblem (Emerald & Gold) -->
-          <div class="w-9 h-9 rounded-xl bg-[#0d3b26] border border-[#d4af37]/60 text-[#d4af37] flex items-center justify-center shadow-sm shrink-0" title="DOC Cellar — Cellar Master & Sommelier">
-            <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M10 54V30H14V23H19V17H26V12H38V17H45V23H50V30H54V54" stroke="#d4af37" stroke-width="2.4" stroke-linejoin="miter"/>
-              <path d="M15 54V33H19V27H24V22H29V18H35V22H40V27H45V33H49V54" stroke="#d4af37" stroke-width="1.3" opacity="0.85"/>
-              <line x1="7" y1="54" x2="57" y2="54" stroke="#d4af37" stroke-width="2.4"/>
-              <path d="M32 18L20 34M32 18L44 34M26 22L18 39M38 22L46 39" stroke="#d4af37" stroke-width="0.9" opacity="0.55"/>
-              <rect x="25" y="21" width="4" height="7" rx="0.5" fill="#d4af37"/>
-              <path d="M23.5 31C23.5 29 25 28 25 28H29C29 28 30.5 29 30.5 31V52H23.5V31Z" fill="#0d3b26" stroke="#d4af37" stroke-width="2"/>
-              <rect x="24.5" y="38" width="5" height="6" fill="#d4af37"/>
-              <path d="M35 35H43C43 40 41.2 43 39 43C36.8 43 35 40 35 35Z" fill="#0d3b26" stroke="#d4af37" stroke-width="2"/>
-              <path d="M36 39H42C41.8 41.2 40.5 42.5 39 42.5C37.5 42.5 36.2 41.2 36 39Z" fill="#d4af37"/>
-              <line x1="39" y1="43" x2="39" y2="52" stroke="#d4af37" stroke-width="1.8"/>
-              <line x1="35.5" y1="52" x2="42.5" y2="52" stroke="#d4af37" stroke-width="2"/>
-            </svg>
+          <div class="w-9 h-9 rounded-xl bg-[#0d3b26] border border-[#d4af37]/60 overflow-hidden flex items-center justify-center shadow-sm shrink-0" title="DOC Cellar — Cellar Master & Sommelier">
+            <img src="apple-touch-icon.png" alt="DOC Cellar" class="w-full h-full object-cover" onerror="this.outerHTML='<span class=\'text-[10px] font-extrabold text-[#d4af37]\'>DOC</span>'" />
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
@@ -235,6 +225,10 @@
               <p class="text-xs text-slate-500 dark:text-slate-400">Type Vintage + Wine/Producer to auto-fill windows &amp; varietal (or tap ✦ AI Auto-Fill).</p>
             </div>
             <div class="flex items-center gap-2">
+              <label for="scanBottleInput" id="scanBottleBtn" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-burgundy-600 hover:bg-burgundy-500 text-white border border-gold-400/40 shadow-sm transition">
+                <span>📷 Scan Bottle</span>
+              </label>
+              <input id="scanBottleInput" type="file" accept="image/*" capture="environment" class="hidden" />
               <button id="aiAutoFillBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-gold-400 border border-amber-500/30 transition">
                 <span>✦ AI Auto-Fill</span>
               </button>
@@ -311,6 +305,17 @@
               <div>
                 <label class="block font-semibold mb-1">Value (AUD)</label>
                 <input name="Value" id="fValue" type="number" min="0" step="1" placeholder="120" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold mb-1">WineArk Box</label>
+                <input name="Box" id="fBox" type="text" placeholder="e.g. Box 4" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">WineArk Shelf</label>
+                <input name="Shelf" id="fShelf" type="text" placeholder="e.g. Shelf B2" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" />
               </div>
             </div>
 
@@ -489,11 +494,11 @@
       };
 
       const DEMO_ACTIVE = [
-        { ID: 'W-001', Vintage: '2018', Producer: 'Penfolds', Type: 'Bin 389', Varietal: 'Cabernet Shiraz', Style: 'Red', Region: 'Barossa / Coonawarra', State: 'SA', Country: 'Australia', Home: 2, WineArk: 4, Canberra: 0, Size: '750ml', Value: 115, From: 2022, To: 2038, 'Prime From': 2025, 'Prime To': 2033, 'Window Status': 'Prime', 'Food Pairing': 'Beef, Lamb, Hard Cheese' },
-        { ID: 'W-002', Vintage: '2016', Producer: 'Henschke', Type: 'Keyneton Euphonium', Varietal: 'Shiraz Cabernet Merlot', Style: 'Red', Region: 'Barossa Valley', State: 'SA', Country: 'Australia', Home: 1, WineArk: 2, Canberra: 0, Size: '750ml', Value: 85, From: 2020, To: 2034, 'Prime From': 2024, 'Prime To': 2030, 'Window Status': 'Prime', 'Food Pairing': 'Lamb, Beef' },
-        { ID: 'W-003', Vintage: 'NV', Producer: 'Billecart-Salmon', Type: 'Brut Reserve', Varietal: 'Pinot Noir Chardonnay Meunier', Style: 'Sparkling', Region: 'Champagne', State: '', Country: 'France', Home: 3, WineArk: 0, Canberra: 0, Size: '750ml', Value: 95, From: '', To: '', 'Prime From': '', 'Prime To': '', 'Window Status': 'NV', 'Food Pairing': 'Aperitif, Seafood' },
-        { ID: 'W-004', Vintage: '2021', Producer: 'Grosset', Type: 'Polish Hill', Varietal: 'Riesling', Style: 'White', Region: 'Clare Valley', State: 'SA', Country: 'Australia', Home: 2, WineArk: 3, Canberra: 1, Size: '750ml', Value: 92, From: 2023, To: 2036, 'Prime From': 2026, 'Prime To': 2032, 'Window Status': 'Drink Now', 'Food Pairing': 'Seafood, Poultry' },
-        { ID: 'W-005', Vintage: '2012', Producer: 'Mount Mary', Type: 'Quintet', Varietal: 'Bordeaux Blend', Style: 'Red', Region: 'Yarra Valley', State: 'VIC', Country: 'Australia', Home: 0, WineArk: 2, Canberra: 0, Size: '750ml', Value: 240, From: 2018, To: 2032, 'Prime From': 2022, 'Prime To': 2028, 'Window Status': 'Prime', 'Food Pairing': 'Beef, Lamb' }
+        { ID: 'W-001', Vintage: '2018', Producer: 'Penfolds', Type: 'Bin 389', Varietal: 'Cabernet Shiraz', Style: 'Red', Region: 'Barossa / Coonawarra', State: 'SA', Country: 'Australia', Home: 2, WineArk: 4, Canberra: 0, Box: 'B4', Shelf: 'S2', Size: '750ml', Value: 115, From: 2022, To: 2038, 'Prime From': 2025, 'Prime To': 2033, 'Window Status': 'Prime', 'Food Pairing': 'Beef, Lamb, Hard Cheese' },
+        { ID: 'W-002', Vintage: '2016', Producer: 'Henschke', Type: 'Keyneton Euphonium', Varietal: 'Shiraz Cabernet Merlot', Style: 'Red', Region: 'Barossa Valley', State: 'SA', Country: 'Australia', Home: 1, WineArk: 2, Canberra: 0, Box: 'B1', Shelf: 'S3', Size: '750ml', Value: 85, From: 2020, To: 2034, 'Prime From': 2024, 'Prime To': 2030, 'Window Status': 'Prime', 'Food Pairing': 'Lamb, Beef' },
+        { ID: 'W-003', Vintage: 'NV', Producer: 'Billecart-Salmon', Type: 'Brut Reserve', Varietal: 'Pinot Noir Chardonnay Meunier', Style: 'Sparkling', Region: 'Champagne', State: '', Country: 'France', Home: 3, WineArk: 0, Canberra: 0, Box: '', Shelf: '', Size: '750ml', Value: 95, From: '', To: '', 'Prime From': '', 'Prime To': '', 'Window Status': 'NV', 'Food Pairing': 'Aperitif, Seafood' },
+        { ID: 'W-004', Vintage: '2021', Producer: 'Grosset', Type: 'Polish Hill', Varietal: 'Riesling', Style: 'White', Region: 'Clare Valley', State: 'SA', Country: 'Australia', Home: 2, WineArk: 3, Canberra: 1, Box: 'B2', Shelf: 'S1', Size: '750ml', Value: 92, From: 2023, To: 2036, 'Prime From': 2026, 'Prime To': 2032, 'Window Status': 'Drink Now', 'Food Pairing': 'Seafood, Poultry' },
+        { ID: 'W-005', Vintage: '2012', Producer: 'Mount Mary', Type: 'Quintet', Varietal: 'Bordeaux Blend', Style: 'Red', Region: 'Yarra Valley', State: 'VIC', Country: 'Australia', Home: 0, WineArk: 2, Canberra: 0, Box: 'B5', Shelf: 'S4', Size: '750ml', Value: 240, From: 2018, To: 2032, 'Prime From': 2022, 'Prime To': 2028, 'Window Status': 'Prime', 'Food Pairing': 'Beef, Lamb' }
       ];
 
       const DEMO_ARCHIVE = [
@@ -539,6 +544,17 @@
 
       function formatAud(v) {
         return `$${Math.round(num(v)).toLocaleString('en-AU')}`;
+      }
+
+      function getWineArkStorage(w) {
+        const box = String(w?.Box ?? w?.box ?? '').trim();
+        const shelf = String(w?.Shelf ?? w?.shelf ?? '').trim();
+        return {
+          box,
+          shelf,
+          hasAny: Boolean(box || shelf),
+          label: [box ? `Box ${box}` : '', shelf ? `Shelf ${shelf}` : ''].filter(Boolean).join(' · ')
+        };
       }
 
       function computeWindowStatus(w) {
@@ -785,6 +801,9 @@
           contents,
           generationConfig: { temperature: opts.temperature ?? 0.35 }
         };
+        if (opts.responseMimeType) {
+          payload.generationConfig.responseMimeType = opts.responseMimeType;
+        }
         if (opts.systemInstruction) {
           payload.systemInstruction = { parts: [{ text: opts.systemInstruction }] };
         }
@@ -956,6 +975,9 @@
 
       function applyAutoFillFields(data, overwrite = false) {
         const map = {
+          fVintage: data.Vintage,
+          fProducer: data.Producer,
+          fType: data.Type,
           fVarietal: data.Varietal,
           fStyle: data.Style,
           fRegion: data.Region,
@@ -979,72 +1001,183 @@
         });
       }
 
-      function heuristicEnrichWine(vintage, producer, type) {
-        const combined = `${producer} ${type}`.toLowerCase();
-        if (/champagne|billecart|krug|dom perignon|brut|sparkling/.test(combined)) {
-          return { Style: 'Sparkling', Varietal: 'Pinot Noir Chardonnay Meunier', Region: 'Champagne', Country: 'France', Value: 110, 'Window Status': /^nv$/i.test(vintage) ? 'NV' : 'Prime', 'Food Pairing': 'Aperitif, Seafood' };
+      async function prepareSharpImage(file, maxDim = 1600, quality = 0.9) {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error('Could not read image file'));
+          reader.readAsDataURL(file);
+        });
+
+        const img = await new Promise((resolve, reject) => {
+          const el = new Image();
+          el.onload = () => resolve(el);
+          el.onerror = () => reject(new Error('Could not decode image'));
+          el.src = dataUrl;
+        });
+
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (Math.max(w, h) > maxDim) {
+          const scale = maxDim / Math.max(w, h);
+          w = Math.round(w * scale);
+          h = Math.round(h * scale);
         }
-        if (/riesling|grosset|clare/.test(combined)) {
-          const v = num(vintage) || 2022;
-          return { Style: 'White', Varietal: 'Riesling', Region: 'Clare Valley', State: 'SA', Country: 'Australia', Value: 85, From: v + 1, To: v + 14, 'Prime From': v + 4, 'Prime To': v + 11, 'Window Status': 'Drink Now', 'Food Pairing': 'Seafood, Poultry' };
-        }
-        const v = num(vintage) || 2019;
-        return { Style: 'Red', Varietal: 'Cabernet Shiraz', Region: 'Barossa Valley', State: 'SA', Country: 'Australia', Value: 95, From: v + 3, To: v + 18, 'Prime From': v + 6, 'Prime To': v + 14, 'Window Status': 'Prime', 'Food Pairing': 'Beef, Lamb, Hard Cheese' };
+
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+
+        const outUrl = canvas.toDataURL('image/jpeg', quality);
+        return {
+          mime_type: 'image/jpeg',
+          data: outUrl.split(',')[1]
+        };
       }
 
-      async function runAiAutoFill(overwrite = false) {
-        const vintage = $('fVintage').value.trim();
-        const producer = $('fProducer').value.trim();
-        const type = $('fType').value.trim();
+      async function scanBottleImage(file) {
+        if (!file) return;
+        const scanEl = $('scanStatus');
+        const btn = $('scanBottleBtn');
+        const input = $('scanBottleInput');
+
+        scanEl.classList.remove('hidden');
+        if (!getConfig().gemini) {
+          scanEl.textContent = 'Add your Gemini API key in Settings first to scan wine labels.';
+          showToast('Gemini API key required for Scan Bottle');
+          if (input) input.value = '';
+          return;
+        }
+
+        scanEl.textContent = '📷 Reading label sharply with Gemini AI...';
+        if (btn) {
+          btn.classList.add('opacity-60', 'pointer-events-none');
+          btn.innerHTML = '<span>⏳ Scanning...</span>';
+        }
+
+        try {
+          const inlineImage = await prepareSharpImage(file, 1600, 0.9);
+          const prompt = `You are a master sommelier inspecting a wine bottle label photo.
+Carefully read EVERY line of text on the label—including small or metallic/foil text (producer, cuvee/range name, region, state, country, vintage, varietal, bottle size).
+Then estimate typical Australian retail value (AUD), drinking windows (From, To, Prime From, Prime To, Window Status based on current year ${CURRENT_YEAR}), and food pairings.
+
+Return a single JSON object with these exact keys:
+{
+  "Vintage": "YYYY or NV",
+  "Producer": "",
+  "Type": "wine or cuvee name if shown",
+  "Varietal": "",
+  "Style": "Red | White | Sparkling | Rose | Dessert / Fortified",
+  "Region": "",
+  "State": "",
+  "Country": "",
+  "Size": "750ml",
+  "Value": 0,
+  "From": 0,
+  "To": 0,
+  "Prime From": 0,
+  "Prime To": 0,
+  "Window Status": "Prime | Drink Now | Cellar / Hold | NV | Past Window",
+  "Food Pairing": "Comma-separated pairings"
+}`;
+
+          const raw = await callGemini(prompt, inlineImage, {
+            temperature: 0,
+            responseMimeType: 'application/json'
+          });
+
+          const parsed = JSON.parse(raw);
+          applyAutoFillFields(parsed, true);
+          const summary = [parsed.Vintage, parsed.Producer, parsed.Type, parsed.Varietal].filter(Boolean).join(' ');
+          scanEl.textContent = `✦ Scanned: ${summary || 'Wine details populated'}. Review and tap Save to Cellar.`;
+          showToast('Label scanned successfully');
+        } catch (err) {
+          scanEl.textContent = `Scan error: ${err.message}`;
+          showToast(`Scan failed: ${err.message}`);
+        } finally {
+          if (btn) {
+            btn.classList.remove('opacity-60', 'pointer-events-none');
+            btn.innerHTML = '<span>📷 Scan Bottle</span>';
+          }
+          if (input) input.value = '';
+        }
+      }
+
+      async function runAiAutoFill(force = false) {
+        const vintage = ($('fVintage')?.value || '').trim();
+        const producer = ($('fProducer')?.value || '').trim();
+        const type = ($('fType')?.value || '').trim();
         const scanEl = $('scanStatus');
         const btn = $('aiAutoFillBtn');
 
+        // On blur (force === false), only run when user has entered Producer + (Vintage or Type)
+        if (!force && (!producer || (!vintage && !type))) return;
         if (!producer && !type) {
-          if (overwrite) {
-            scanEl.classList.remove('hidden');
-            scanEl.textContent = 'Enter a Producer or Wine/Type first, then tap ✦ AI Auto-Fill.';
-            showToast('Enter Producer or Wine/Type first');
+          if (force) showToast('Enter a Producer or Wine Name first');
+          return;
+        }
+
+        if (!getConfig().gemini) {
+          if (force) {
+            if (scanEl) {
+              scanEl.classList.remove('hidden');
+              scanEl.textContent = 'Add your Gemini API key in Settings to use ✦ AI Auto-Fill.';
+            }
+            showToast('Gemini API key required for AI Auto-Fill');
           }
           return;
         }
 
-        scanEl.classList.remove('hidden');
-        scanEl.textContent = '✦ Auto-filling wine details...';
-        if (btn) {
+        if (scanEl) {
+          scanEl.classList.remove('hidden');
+          scanEl.textContent = '✦ Looking up wine details with Gemini AI...';
+        }
+        if (btn && force) {
           btn.disabled = true;
-          btn.innerHTML = '<span>⏳ Auto-Filling...</span>';
+          btn.innerHTML = '<span>⏳ Filling...</span>';
         }
 
-        const extractJson = (raw) => {
-          const stripped = String(raw || '').replace(/```json|```/gi, '').trim();
-          const start = stripped.indexOf('{');
-          const end = stripped.lastIndexOf('}');
-          if (start === -1 || end === -1 || end <= start) {
-            throw new Error('AI response did not contain JSON');
-          }
-          return JSON.parse(stripped.slice(start, end + 1));
-        };
-
         try {
-          if (!getConfig().gemini) {
-            applyAutoFillFields(heuristicEnrichWine(vintage, producer, type), overwrite);
-            scanEl.textContent = 'Applied local cellar defaults (add Gemini key in Settings for live AI enrichment).';
-            showToast('Applied local defaults');
-            return;
-          }
+          const desc = [vintage, producer, type].filter(Boolean).join(' ');
+          const prompt = `You are a master sommelier. Fill in details for this wine: "${desc}".
+Current year is ${CURRENT_YEAR}. Return a single JSON object with these exact keys (use reasonable Australian AUD retail value and drinking windows):
+{
+  "Vintage": "${vintage || 'NV'}",
+  "Producer": "${producer}",
+  "Type": "${type}",
+  "Varietal": "",
+  "Style": "Red | White | Sparkling | Rose | Dessert / Fortified",
+  "Region": "",
+  "State": "",
+  "Country": "",
+  "Size": "750ml",
+  "Value": 0,
+  "From": 0,
+  "To": 0,
+  "Prime From": 0,
+  "Prime To": 0,
+  "Window Status": "Prime | Drink Now | Cellar / Hold | NV | Past Window",
+  "Food Pairing": "Comma-separated pairings"
+}`;
 
-          const prompt = `Return ONLY valid JSON (no markdown, no extra text) for this wine: Vintage="${vintage || 'NV'}", Producer="${producer}", Type="${type}". Keys: Varietal, Style (Red|White|Sparkling|Rose|Dessert / Fortified), Region, State, Country, Size (default 750ml), Value (AUD number), From (year), To (year), Prime From (year), Prime To (year), Window Status (Prime|Drink Now|Cellar / Hold|NV|Past Window), Food Pairing.`;
-          const raw = await callGemini(prompt, null, { temperature: 0 });
-          const parsed = extractJson(raw);
-          applyAutoFillFields(parsed, overwrite);
-          scanEl.textContent = '✦ Populated details from Gemini AI.';
-          showToast('AI Auto-Fill complete');
+          const raw = await callGemini(prompt, null, {
+            temperature: 0.1,
+            responseMimeType: 'application/json'
+          });
+
+          const parsed = JSON.parse(raw);
+          applyAutoFillFields(parsed, force);
+          if (scanEl) {
+            scanEl.textContent = `✦ Auto-filled details for ${[parsed.Vintage, parsed.Producer, parsed.Type].filter(Boolean).join(' ')}.`;
+          }
+          if (force) showToast('AI Auto-Fill complete');
         } catch (err) {
-          applyAutoFillFields(heuristicEnrichWine(vintage, producer, type), overwrite);
-          scanEl.textContent = `Used fallback defaults (${err.message}).`;
-          showToast(`AI Auto-Fill fallback: ${err.message}`);
+          if (scanEl) scanEl.textContent = `AI Auto-Fill error: ${err.message}`;
+          if (force) showToast(`AI Auto-Fill failed: ${err.message}`);
         } finally {
-          if (btn) {
+          if (btn && force) {
             btn.disabled = false;
             btn.innerHTML = '<span>✦ AI Auto-Fill</span>';
           }
@@ -1176,7 +1309,8 @@
           if (!matchesRange(w.From, w.To, cFrom, cTo)) return false;
           if (!matchesRange(w['Prime From'], w['Prime To'], pFrom, pTo)) return false;
           if (q) {
-            const hay = `${w.Vintage} ${w.Producer} ${w.Type} ${w.Varietal} ${w.Style} ${w.Region} ${w.State} ${w.Country} ${w['Food Pairing']} ${st}`.toLowerCase();
+            const wa = getWineArkStorage(w);
+            const hay = `${w.Vintage} ${w.Producer} ${w.Type} ${w.Varietal} ${w.Style} ${w.Region} ${w.State} ${w.Country} ${w['Food Pairing']} ${st} ${wa.box} ${wa.shelf}`.toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -1193,9 +1327,11 @@
           const st = computeWindowStatus(w);
           const range = formatWindowRange(w, st);
           const qty = totalBottles(w);
+          const wa = getWineArkStorage(w);
+          const waText = num(w.WineArk) > 0 && wa.hasAny ? ` (${wa.label})` : '';
           const locs = [
             num(w.Home) ? `Home ${w.Home}` : '',
-            num(w.WineArk) ? `WineArk ${w.WineArk}` : '',
+            num(w.WineArk) ? `WineArk ${w.WineArk}${waText}` : '',
             num(w.Canberra) ? `Canberra ${w.Canberra}` : ''
           ].filter(Boolean).join(' · ');
           const pairings = String(w['Food Pairing'] || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 3);
@@ -1557,7 +1693,44 @@
         const primeWindowText = isNv
           ? 'N/A'
           : (primeFrom && primeTo ? `${primeFrom}–${primeTo}` : primeFrom ? `${primeFrom}+` : primeTo ? `to ${primeTo}` : '—');
+        const wa = getWineArkStorage(w);
         const ro = isReadOnly();
+
+        // Find other active vintages of the same wine (Producer + Type/Cuvee)
+        const sameWine = state.active
+          .filter(o =>
+            String(o.ID) !== String(w.ID) &&
+            String(o.Producer || '').trim().toLowerCase() === String(w.Producer || '').trim().toLowerCase() &&
+            String(o.Type || '').trim().toLowerCase() === String(w.Type || '').trim().toLowerCase()
+          )
+          .sort((a, b) => num(a.Vintage) - num(b.Vintage));
+
+        const vintageRank = (status) => ({
+          'Past Window': 0,
+          'Drink Now': 1,
+          'Prime': 2,
+          'NV': 3,
+          'Cellar / Hold': 4
+        }[status] ?? 5);
+
+        const buildComparisonSummary = () => {
+          if (!sameWine.length) return '';
+          const allLots = [w, ...sameWine].sort((a, b) => {
+            const diff = vintageRank(computeWindowStatus(a)) - vintageRank(computeWindowStatus(b));
+            return diff !== 0 ? diff : num(a.Vintage) - num(b.Vintage);
+          });
+          const drinkFirst = allLots[0];
+          const holdLongest = allLots[allLots.length - 1];
+          const dfSt = computeWindowStatus(drinkFirst);
+          const hlSt = computeWindowStatus(holdLongest);
+          const dfLabel = `${drinkFirst.Vintage || 'NV'} (${dfSt})`;
+          const hlLabel = `${holdLongest.Vintage || 'NV'} (${hlSt})`;
+          return drinkFirst.ID === holdLongest.ID
+            ? `All held vintages are currently in a similar window — start with the oldest.`
+            : `Drink first: ${dfLabel} · Hold longest: ${hlLabel}.`;
+        };
+        const comparisonSummary = buildComparisonSummary();
+
         $('detailContent').innerHTML = `
           <div class="p-5 space-y-4">
             <div class="flex items-start justify-between gap-3">
@@ -1602,6 +1775,38 @@
               `).join('')}
             </div>
 
+            ${num(w.WineArk) > 0 ? `
+            <div class="p-2.5 rounded-xl bg-burgundy-600/10 dark:bg-burgundy-600/25 border border-gold-400/35 flex items-center justify-between gap-2 text-xs">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-burgundy-700 dark:text-gold-400">WineArk Storage</span>
+              <span class="font-bold text-slate-800 dark:text-slate-100">${esc(wa.hasAny ? wa.label : 'Box / Shelf not set')}</span>
+            </div>` : ''}
+
+            ${sameWine.length ? `
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-800 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Other Vintages Held (${sameWine.length})</div>
+                <button type="button" id="aiCompareVintagesBtn" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-burgundy-600/15 hover:bg-burgundy-600/25 text-burgundy-700 dark:text-gold-400 border border-burgundy-500/30 transition">✦ AI Compare</button>
+              </div>
+              <div class="space-y-1.5">
+                ${sameWine.map(o => {
+                  const ost = computeWindowStatus(o);
+                  const orange = formatWindowRange(o, ost);
+                  const oqty = totalBottles(o);
+                  return `
+                    <button type="button" data-open-id="${esc(o.ID)}" class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#151a24] border border-slate-200/70 dark:border-slate-800 hover:border-gold-400/60 transition text-xs text-left">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span class="font-bold text-burgundy-600 dark:text-gold-400 shrink-0">${esc(o.Vintage || 'NV')}</span>
+                        <span class="px-1.5 py-0.5 rounded-full text-[9px] font-semibold border leading-tight ${statusBadgeClass(ost)}">${esc(ost)}</span>
+                        ${orange ? `<span class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${esc(orange)}</span>` : ''}
+                      </div>
+                      <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300 shrink-0">${oqty} btl${oqty === 1 ? '' : 's'}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              <p id="vintageCompareText" class="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">${esc(comparisonSummary)}</p>
+            </div>` : ''}
+
             <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-800 space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Tasting Notes &amp; AI</div>
@@ -1622,6 +1827,33 @@
           $('detailModal').classList.add('hidden');
           openAiChat(w.ID);
         });
+        const compareBtn = $('aiCompareVintagesBtn');
+        if (compareBtn) {
+          compareBtn.addEventListener('click', async () => {
+            const out = $('vintageCompareText');
+            if (!getConfig().gemini) {
+              showToast('Add a Gemini key in Settings for AI vintage comparisons');
+              return;
+            }
+            compareBtn.disabled = true;
+            if (out) out.textContent = 'Comparing your vintages with Gemini...';
+            try {
+              const rows = [w, ...sameWine].sort((a, b) => num(a.Vintage) - num(b.Vintage)).map(v => {
+                const vst = computeWindowStatus(v);
+                const vr = formatWindowRange(v, vst);
+                return `- ${v.Vintage || 'NV'} | ${totalBottles(v)} btls | ${vst}${vr ? ' (' + vr + ')' : ''}`;
+              }).join('\n');
+              const prompt = `Compare these vintages of ${w.Producer} ${w.Type || ''} (${w.Region || ''}, current year ${CURRENT_YEAR}) that I hold:\n${rows}\n\nGive a very brief 2-3 sentence note on vintage differences and which one to drink first vs hold longest.`;
+              const reply = await callGemini(prompt, null, { temperature: 0.4 });
+              if (out) out.textContent = reply;
+            } catch (err) {
+              if (out) out.textContent = comparisonSummary;
+              showToast(`AI compare error: ${err.message}`);
+            } finally {
+              compareBtn.disabled = false;
+            }
+          });
+        }
         $('detailContent').querySelectorAll('[data-adj-id]').forEach(btn => {
           btn.addEventListener('click', () => adjustBottle(btn.dataset.adjId, btn.dataset.adjLoc, Number(btn.dataset.adjDelta)));
         });
@@ -1753,6 +1985,10 @@
         });
 
         $('aiAutoFillBtn').addEventListener('click', () => runAiAutoFill(true));
+        $('scanBottleInput').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) scanBottleImage(file);
+        });
         ['fVintage', 'fProducer', 'fType'].forEach(id => {
           $(id).addEventListener('blur', () => runAiAutoFill(false));
         });
