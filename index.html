@@ -351,7 +351,8 @@
 
             <div>
               <label class="block font-semibold mb-1">Food Pairing</label>
-              <input name="Food Pairing" id="fPairing" type="text" placeholder="e.g. Beef, Lamb, Hard Cheese" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" />
+              <input name="Food Pairing" id="fPairing" type="text" placeholder="e.g. Beef, Lamb, Cheese" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0d1016] border border-slate-200 dark:border-slate-700" />
+              <div id="pairingQuickButtons" class="flex flex-wrap gap-1.5 mt-2"></div>
             </div>
 
             <div class="flex items-center justify-end gap-2 pt-2">
@@ -483,6 +484,13 @@
     (function () {
       const CURRENT_YEAR = new Date().getFullYear();
 
+      // Standardised food pairing taxonomy used across filters, quick chips, and AI prompts
+      const STANDARD_PAIRINGS = [
+        'Beef', 'Lamb', 'Pork', 'Duck', 'Game', 'Poultry',
+        'Seafood', 'Shellfish', 'Pasta', 'Spicy', 'Vegetarian',
+        'Cheese', 'Aperitif', 'Dessert'
+      ];
+
       const STORAGE_KEYS = {
         url: 'doc_cellar_url',
         token: 'doc_cellar_token',
@@ -494,7 +502,7 @@
       };
 
       const DEMO_ACTIVE = [
-        { ID: 'W-001', Vintage: '2018', Producer: 'Penfolds', Type: 'Bin 389', Varietal: 'Cabernet Shiraz', Style: 'Red', Region: 'Barossa / Coonawarra', State: 'SA', Country: 'Australia', Home: 2, WineArk: 4, Canberra: 0, Box: 'B4', Shelf: 'S2', Size: '750ml', Value: 115, From: 2022, To: 2038, 'Prime From': 2025, 'Prime To': 2033, 'Window Status': 'Prime', 'Food Pairing': 'Beef, Lamb, Hard Cheese' },
+        { ID: 'W-001', Vintage: '2018', Producer: 'Penfolds', Type: 'Bin 389', Varietal: 'Cabernet Shiraz', Style: 'Red', Region: 'Barossa / Coonawarra', State: 'SA', Country: 'Australia', Home: 2, WineArk: 4, Canberra: 0, Box: 'B4', Shelf: 'S2', Size: '750ml', Value: 115, From: 2022, To: 2038, 'Prime From': 2025, 'Prime To': 2033, 'Window Status': 'Prime', 'Food Pairing': 'Beef, Lamb, Cheese' },
         { ID: 'W-002', Vintage: '2016', Producer: 'Henschke', Type: 'Keyneton Euphonium', Varietal: 'Shiraz Cabernet Merlot', Style: 'Red', Region: 'Barossa Valley', State: 'SA', Country: 'Australia', Home: 1, WineArk: 2, Canberra: 0, Box: 'B1', Shelf: 'S3', Size: '750ml', Value: 85, From: 2020, To: 2034, 'Prime From': 2024, 'Prime To': 2030, 'Window Status': 'Prime', 'Food Pairing': 'Lamb, Beef' },
         { ID: 'W-003', Vintage: 'NV', Producer: 'Billecart-Salmon', Type: 'Brut Reserve', Varietal: 'Pinot Noir Chardonnay Meunier', Style: 'Sparkling', Region: 'Champagne', State: '', Country: 'France', Home: 3, WineArk: 0, Canberra: 0, Box: '', Shelf: '', Size: '750ml', Value: 95, From: '', To: '', 'Prime From': '', 'Prime To': '', 'Window Status': 'NV', 'Food Pairing': 'Aperitif, Seafood' },
         { ID: 'W-004', Vintage: '2021', Producer: 'Grosset', Type: 'Polish Hill', Varietal: 'Riesling', Style: 'White', Region: 'Clare Valley', State: 'SA', Country: 'Australia', Home: 2, WineArk: 3, Canberra: 1, Box: 'B2', Shelf: 'S1', Size: '750ml', Value: 92, From: 2023, To: 2036, 'Prime From': 2026, 'Prime To': 2032, 'Window Status': 'Drink Now', 'Food Pairing': 'Seafood, Poultry' },
@@ -544,6 +552,22 @@
 
       function formatAud(v) {
         return `$${Math.round(num(v)).toLocaleString('en-AU')}`;
+      }
+
+      function toTitleCase(str) {
+        return String(str || '')
+          .trim()
+          .replace(/\b\w+/g, (word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase());
+      }
+
+      // Filters and deduplicates food pairings to the standard taxonomy
+      function normalizePairings(raw) {
+        const allowed = new Set(STANDARD_PAIRINGS.map((p) => p.toLowerCase()));
+        const items = String(raw || '')
+          .split(',')
+          .map((s) => toTitleCase(s))
+          .filter((s) => s && allowed.has(s.toLowerCase()));
+        return Array.from(new Set(items)).join(', ');
       }
 
       function getWineArkStorage(w) {
@@ -888,7 +912,7 @@
         const lines = state.active.slice(0, 80).map(w => {
           const st = computeWindowStatus(w);
           const locs = [num(w.Home) ? `H:${w.Home}` : '', num(w.WineArk) ? `W:${w.WineArk}` : '', num(w.Canberra) ? `C:${w.Canberra}` : ''].filter(Boolean).join('/');
-          return `${w.ID} | ${w.Vintage || 'NV'} ${w.Producer} ${w.Type || w.Varietal} | ${w.Region || ''} | $${num(w.Value)} | ${st} (${w.From || ''}-${w.To || ''}, prime ${w['Prime From'] || ''}-${w['Prime To'] || ''}) | ${locs} | pair: ${w['Food Pairing'] || ''}`;
+          return `${w.ID} | ${w.Vintage || 'NV'} ${w.Producer} ${w.Type || w.Varietal} | ${w.Region || ''} | $${num(w.Value)} | ${st} (${w.From || ''}-${w.To || ''}, prime ${w['Prime From'] || ''}-${w['Prime To'] || ''}) | ${locs} | pair: ${normalizePairings(w['Food Pairing']) || w['Food Pairing'] || ''}`;
         }).join('\n');
 
         let focusBlock = '';
@@ -990,7 +1014,7 @@
           fPrimeFrom: data['Prime From'],
           fPrimeTo: data['Prime To'],
           fWindowStatus: data['Window Status'],
-          fPairing: data['Food Pairing']
+          fPairing: data['Food Pairing'] ? normalizePairings(data['Food Pairing']) : ''
         };
         Object.entries(map).forEach(([id, val]) => {
           const el = $(id);
@@ -1063,6 +1087,8 @@
 Carefully read EVERY line of text on the label—including small or metallic/foil text (producer, cuvee/range name, region, state, country, vintage, varietal, bottle size).
 Then estimate typical Australian retail value (AUD), drinking windows (From, To, Prime From, Prime To, Window Status based on current year ${CURRENT_YEAR}), and food pairings.
 
+STRICT RULE for Food Pairing: Pick ONLY 2-3 exact items from this allowed list (no new dishes, no synonyms, no extras): ${STANDARD_PAIRINGS.join(', ')}. Return them as a comma-separated string in Title Case.
+
 Return a single JSON object with these exact keys:
 {
   "Vintage": "YYYY or NV",
@@ -1089,6 +1115,7 @@ Return a single JSON object with these exact keys:
           });
 
           const parsed = JSON.parse(raw);
+          parsed['Food Pairing'] = normalizePairings(parsed['Food Pairing']);
           applyAutoFillFields(parsed, true);
           const summary = [parsed.Vintage, parsed.Producer, parsed.Type, parsed.Varietal].filter(Boolean).join(' ');
           scanEl.textContent = `✦ Scanned: ${summary || 'Wine details populated'}. Review and tap Save to Cellar.`;
@@ -1112,7 +1139,6 @@ Return a single JSON object with these exact keys:
         const scanEl = $('scanStatus');
         const btn = $('aiAutoFillBtn');
 
-        // On blur (force === false), only run when user has entered Producer + (Vintage or Type)
         if (!force && (!producer || (!vintage && !type))) return;
         if (!producer && !type) {
           if (force) showToast('Enter a Producer or Wine Name first');
@@ -1142,7 +1168,11 @@ Return a single JSON object with these exact keys:
         try {
           const desc = [vintage, producer, type].filter(Boolean).join(' ');
           const prompt = `You are a master sommelier. Fill in details for this wine: "${desc}".
-Current year is ${CURRENT_YEAR}. Return a single JSON object with these exact keys (use reasonable Australian AUD retail value and drinking windows):
+Current year is ${CURRENT_YEAR}.
+
+STRICT RULE for Food Pairing: Pick ONLY 2-3 exact items from this allowed list (no new dishes, no synonyms, no extras): ${STANDARD_PAIRINGS.join(', ')}. Return them as a comma-separated string in Title Case.
+
+Return a single JSON object with these exact keys (use reasonable Australian AUD retail value and drinking windows):
 {
   "Vintage": "${vintage || 'NV'}",
   "Producer": "${producer}",
@@ -1168,6 +1198,7 @@ Current year is ${CURRENT_YEAR}. Return a single JSON object with these exact ke
           });
 
           const parsed = JSON.parse(raw);
+          parsed['Food Pairing'] = normalizePairings(parsed['Food Pairing']);
           applyAutoFillFields(parsed, force);
           if (scanEl) {
             scanEl.textContent = `✦ Auto-filled details for ${[parsed.Vintage, parsed.Producer, parsed.Type].filter(Boolean).join(' ')}.`;
@@ -1303,14 +1334,15 @@ Current year is ${CURRENT_YEAR}. Return a single JSON object with these exact ke
 
         const filtered = state.active.filter(w => {
           const st = computeWindowStatus(w);
+          const normPairing = normalizePairings(w['Food Pairing']);
           if (state.filters.location !== 'All' && num(w[state.filters.location]) <= 0) return false;
           if (state.filters.status !== 'All' && st !== state.filters.status) return false;
-          if (state.filters.pairing !== 'All' && !String(w['Food Pairing'] || '').toLowerCase().includes(state.filters.pairing.toLowerCase())) return false;
+          if (state.filters.pairing !== 'All' && !normPairing.toLowerCase().includes(state.filters.pairing.toLowerCase())) return false;
           if (!matchesRange(w.From, w.To, cFrom, cTo)) return false;
           if (!matchesRange(w['Prime From'], w['Prime To'], pFrom, pTo)) return false;
           if (q) {
             const wa = getWineArkStorage(w);
-            const hay = `${w.Vintage} ${w.Producer} ${w.Type} ${w.Varietal} ${w.Style} ${w.Region} ${w.State} ${w.Country} ${w['Food Pairing']} ${st} ${wa.box} ${wa.shelf}`.toLowerCase();
+            const hay = `${w.Vintage} ${w.Producer} ${w.Type} ${w.Varietal} ${w.Style} ${w.Region} ${w.State} ${w.Country} ${normPairing} ${st} ${wa.box} ${wa.shelf}`.toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -1334,7 +1366,7 @@ Current year is ${CURRENT_YEAR}. Return a single JSON object with these exact ke
             num(w.WineArk) ? `WineArk ${w.WineArk}${waText}` : '',
             num(w.Canberra) ? `Canberra ${w.Canberra}` : ''
           ].filter(Boolean).join(' · ');
-          const pairings = String(w['Food Pairing'] || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 3);
+          const pairings = normalizePairings(w['Food Pairing']).split(',').map(s => s.trim()).filter(Boolean).slice(0, 3);
 
           return `
             <button type="button" data-open-id="${esc(w.ID)}" class="w-full text-left px-3 py-2 sm:px-4 sm:py-3.5 rounded-xl sm:rounded-2xl bg-white dark:bg-[#151a24] border border-slate-200/80 dark:border-slate-800/80 hover:border-gold-400/60 transition flex items-center justify-between gap-2">
@@ -1372,9 +1404,10 @@ Current year is ${CURRENT_YEAR}. Return a single JSON object with these exact ke
       function getSommelierCandidates() {
         return state.active.filter(w => {
           const st = computeWindowStatus(w);
+          const normPairing = normalizePairings(w['Food Pairing']);
           if (state.somm.location !== 'Any' && num(w[state.somm.location]) <= 0) return false;
           if (state.somm.style !== 'Any' && String(w.Style || '') !== state.somm.style) return false;
-          if (state.somm.food !== 'Any' && !String(w['Food Pairing'] || '').toLowerCase().includes(state.somm.food.toLowerCase())) return false;
+          if (state.somm.food !== 'Any' && !normPairing.toLowerCase().includes(state.somm.food.toLowerCase())) return false;
           if (state.somm.window === 'Prime' && st !== 'Prime') return false;
           if (state.somm.window === 'Drink Now' && !['Prime', 'Drink Now'].includes(st)) return false;
           return true;
@@ -1416,7 +1449,7 @@ Current year is ${CURRENT_YEAR}. Return a single JSON object with these exact ke
             const st = computeWindowStatus(w);
             const range = formatWindowRange(w, st);
             const locs = [num(w.Home) ? `Home:${w.Home}` : '', num(w.WineArk) ? `WineArk:${w.WineArk}` : '', num(w.Canberra) ? `Canberra:${w.Canberra}` : ''].filter(Boolean).join(', ');
-            return `- ${w.Vintage || 'NV'} ${w.Producer} ${w.Type || ''} (${w.Varietal || w.Style}, ${w.Region || ''}) | $${num(w.Value)} | ${st}${range ? ' ' + range : ''} | ${locs} | Pairings: ${w['Food Pairing'] || 'n/a'}`;
+            return `- ${w.Vintage || 'NV'} ${w.Producer} ${w.Type || ''} (${w.Varietal || w.Style}, ${w.Region || ''}) | $${num(w.Value)} | ${st}${range ? ' ' + range : ''} | ${locs} | Pairings: ${normalizePairings(w['Food Pairing']) || 'n/a'}`;
           }).join('\n');
 
           const prompt = `You are a sharp, warm Australian sommelier for DOC Cellar. Based on these preferences:\n${prefs}\n\nAnd these available bottles in the user's cellar:\n${listText}\n\nPick ONE standout recommendation and ONE backup option. Explain concisely why the top pick suits the food, occasion, and drinking window, and include a serving temperature / decanting tip.`;
@@ -1440,6 +1473,7 @@ Current year is ${CURRENT_YEAR}. Return a single JSON object with these exact ke
         }
         box.innerHTML = list.map(w => {
           const st = computeWindowStatus(w);
+          const pairings = normalizePairings(w['Food Pairing']);
           return `
             <button type="button" data-open-id="${esc(w.ID)}" class="text-left p-4 rounded-2xl bg-white dark:bg-[#151a24] border border-slate-200/80 dark:border-slate-800/80 hover:border-gold-400/60 transition space-y-2">
               <div class="flex items-start justify-between gap-2">
@@ -1449,6 +1483,7 @@ Current year is ${CURRENT_YEAR}. Return a single JSON object with these exact ke
                 </div>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${statusBadgeClass(st)}">${esc(st)}</span>
               </div>
+              ${pairings ? `<div class="text-[11px] text-slate-500 dark:text-slate-400">${esc(pairings)}</div>` : ''}
             </button>
           `;
         }).join('');
@@ -1574,44 +1609,8 @@ Current year is ${CURRENT_YEAR}. Return a single JSON object with these exact ke
         `).join('');
       }
 
-      function toTitleCase(str) {
-        return String(str || '')
-          .trim()
-          .replace(/\b\w+/g, (word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase());
-      }
-
       function syncPairingOptions() {
-        const baseOptions = [
-          { value: 'Beef', label: 'Beef' },
-          { value: 'Lamb', label: 'Lamb' },
-          { value: 'Pork', label: 'Pork' },
-          { value: 'Duck', label: 'Duck' },
-          { value: 'Game', label: 'Game / Venison' },
-          { value: 'Poultry', label: 'Poultry' },
-          { value: 'Seafood', label: 'Seafood' },
-          { value: 'Shellfish', label: 'Shellfish' },
-          { value: 'Pasta', label: 'Pasta' },
-          { value: 'Spicy', label: 'Spicy / Asian' },
-          { value: 'Vegetarian', label: 'Vegetarian' },
-          { value: 'Cheese', label: 'Cheese' },
-          { value: 'Aperitif', label: 'Aperitif' },
-          { value: 'Dessert', label: 'Dessert' }
-        ];
-
-        const known = new Set(baseOptions.map(o => o.value.toLowerCase()));
-        state.active.forEach(w => {
-          String(w['Food Pairing'] || '')
-            .split(',')
-            .map(s => toTitleCase(s))
-            .filter(Boolean)
-            .forEach(p => {
-              const key = p.toLowerCase();
-              if (!known.has(key)) {
-                known.add(key);
-                baseOptions.push({ value: p, label: p });
-              }
-            });
-        });
+        const baseOptions = STANDARD_PAIRINGS.map((p) => ({ value: p, label: p }));
 
         const fillSelect = (id, allLabel, currentVal) => {
           const el = $(id);
@@ -1625,6 +1624,14 @@ Current year is ${CURRENT_YEAR}. Return a single JSON object with these exact ke
 
         fillSelect('filterPairing', 'All Pairings', state.filters.pairing);
         fillSelect('sommFood', 'Food: Any', state.somm.food);
+
+        const quickBox = $('pairingQuickButtons');
+        if (quickBox && !quickBox.dataset.ready) {
+          quickBox.dataset.ready = '1';
+          quickBox.innerHTML = STANDARD_PAIRINGS.map((p) => (
+            `<button type="button" data-quick-pairing="${esc(p)}" class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 dark:bg-slate-800 hover:bg-burgundy-600/20 border border-slate-200 dark:border-slate-700 transition">${esc(p)}</button>`
+          )).join('');
+        }
       }
 
       async function restoreFromArchive(wineId) {
@@ -1696,7 +1703,6 @@ Current year is ${CURRENT_YEAR}. Return a single JSON object with these exact ke
         const wa = getWineArkStorage(w);
         const ro = isReadOnly();
 
-        // Find other active vintages of the same wine (Producer + Type/Cuvee)
         const sameWine = state.active
           .filter(o =>
             String(o.ID) !== String(w.ID) &&
@@ -1975,6 +1981,14 @@ Current year is ${CURRENT_YEAR}. Return a single JSON object with these exact ke
         });
 
         document.addEventListener('click', (e) => {
+          const quickBtn = e.target.closest('[data-quick-pairing]');
+          if (quickBtn) {
+            const inp = $('fPairing');
+            if (inp) {
+              inp.value = normalizePairings([inp.value, quickBtn.dataset.quickPairing].filter(Boolean).join(', '));
+            }
+            return;
+          }
           const restoreBtn = e.target.closest('[data-restore-id]');
           if (restoreBtn) {
             restoreFromArchive(restoreBtn.dataset.restoreId);
@@ -2001,6 +2015,7 @@ Current year is ${CURRENT_YEAR}. Return a single JSON object with these exact ke
           }
           const fd = new FormData(e.target);
           const wine = Object.fromEntries(fd.entries());
+          wine['Food Pairing'] = normalizePairings(wine['Food Pairing']);
           wine.ID = `W-${Date.now().toString().slice(-5)}`;
           state.active.unshift(wine);
           saveCache();
